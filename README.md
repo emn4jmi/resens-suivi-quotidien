@@ -105,17 +105,19 @@ npm install
 npm run build
 ```
 
-Installer: `desktop/dist/RESENS Suivi Quotidien Setup 1.1.0.exe`
+Installer: `desktop/dist/RESENS Suivi Quotidien Setup 1.1.4.exe`
 
 ### Auto-update (GitHub Releases)
 
-```powershell
-# Create a classic PAT with `repo` scope, then:
-$env:GH_TOKEN="ghp_..."
-npm run publish
-```
+Preferred (avoids Fortinet on the office PC): push a tag `v1.1.4` and let **Actions → Release desktop** publish.
 
-Or upload manually to a GitHub Release: the Setup `.exe`, `.blockmap`, and `latest.yml`.
+Local publish (needs network that can reach `api.github.com`):
+
+```powershell
+cd desktop
+$env:GH_TOKEN="ghp_..."
+.\publish-release.ps1
+```
 
 Installed apps check for updates on launch (tray → **Vérifier les mises à jour**).
 
