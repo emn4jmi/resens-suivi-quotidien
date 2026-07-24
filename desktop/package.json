@@ -1,0 +1,57 @@
+{
+  "name": "resens-suivi-quotidien-desktop",
+  "version": "1.1.4",
+  "description": "Desktop application for RESENS Daily Time Tracker",
+  "main": "main.js",
+  "author": "RESENS",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis",
+    "publish": "electron-builder --win nsis --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.resens.suivi-quotidien",
+    "productName": "RESENS Suivi Quotidien",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer.js",
+      "index.html",
+      "settings.html",
+      "settings-renderer.js",
+      "config.defaults.json",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "RESENS Suivi Quotidien Setup ${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "emn4jmi",
+        "repo": "resens-suivi-quotidien"
+      }
+    ]
+  }
+}

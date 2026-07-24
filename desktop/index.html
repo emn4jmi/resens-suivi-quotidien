@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RESENS — Time Sheet/ engineering</title>
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #1B3759;
+      --cyan: #0099CE;
+      --cyan-hover: #0080ac;
+      --bg: #F4F7F9;
+      --card: #FFFFFF;
+      --border: #E1E7EC;
+      --text: #243447;
+      --muted: #6B7A8C;
+      --green: #2E9E5B;
+      --amber: #D98A1D;
+      --red: #C94B4B;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+      --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 32px 24px 60px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, #2b4f7a 100%);
+      color: #fff;
+      padding: 20px 28px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      height: 64px;
+      width: auto;
+      display: block;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+    }
+
+    .brand-text h1 {
+      font-size: 22px;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    header .sub {
+      font-size: 13.5px;
+      color: #CFE3EE;
+      margin-top: 4px;
+      font-weight: 400;
+    }
+
+    .login-brand {
+      display: flex;
+      justify-content: center;
+      margin: -4px 0 16px;
+    }
+
+    .login-brand-mark {
+      background: #0a0a0a;
+      border-radius: 12px;
+      padding: 14px 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-brand-mark img {
+      height: 64px;
+      width: auto;
+      display: block;
+    }
+
+    .who {
+      font-size: 13.5px;
+      text-align: right;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .who b {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .who span {
+      color: #CFE3EE;
+    }
+
+    .action-links {
+      margin-top: 4px;
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+
+    .action-link {
+      font-size: 12px;
+      color: #00b0ec;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .action-link:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      background: rgba(27, 55, 89, 0.05);
+      padding: 6px;
+      border-radius: 12px;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 12px;
+      border-radius: 8px;
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      border: none;
+      background: transparent;
+    }
+
+    .tab:hover {
+      background: rgba(27, 55, 89, 0.06);
+    }
+
+    .tab.active {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card h2 {
+      font-size: 17px;
+      margin: 0 0 20px;
+      color: var(--navy);
+      font-weight: 700;
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin: 16px 0 6px;
+      font-weight: 600;
+    }
+
+    label:first-child {
+      margin-top: 0;
+    }
+
+    input[type=text],
+    input[type=date],
+    input[type=time],
+    input[type=number],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      transition: var(--transition);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(0, 153, 206, 0.15);
+    }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .collab-dropdown {
+      position: relative;
+    }
+
+    .collab-dropdown-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .collab-dropdown-toggle::after {
+      content: '';
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid var(--muted);
+      flex-shrink: 0;
+    }
+
+    .collab-dropdown.open .collab-dropdown-toggle {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(0, 153, 206, 0.15);
+    }
+
+    .collab-dropdown.disabled {
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .collab-dropdown.disabled .collab-dropdown-toggle {
+      background: #F5F7F9;
+    }
+
+    .collab-dropdown-menu {
+      display: none;
+      position: absolute;
+      z-index: 40;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 10px 24px rgba(15, 40, 70, 0.12);
+      padding: 6px;
+    }
+
+    .collab-dropdown.open .collab-dropdown-menu {
+      display: block;
+    }
+
+    .collab-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .collab-option:hover {
+      background: #F0F7FB;
+    }
+
+    .collab-option input {
+      width: auto;
+      margin: 0;
+      accent-color: var(--cyan);
+    }
+
+    .collab-empty {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 10px;
+    }
+
+    .row3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    .time-add-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 47px;
+      flex-wrap: wrap;
+    }
+
+    .time-start-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .time-start-group input {
+      width: 112px;
+      padding: 8px 10px;
+    }
+
+    .time-add-control button {
+      padding: 9px 12px;
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+
+    .time-add-control button:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .time-preview {
+      margin-left: auto;
+      color: var(--navy);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 640px) {
+      .row2, .row3 {
+        grid-template-columns: 1fr;
+      }
+
+      .brand-logo {
+        height: 48px;
+      }
+
+      .brand-text h1 {
+        font-size: 18px;
+      }
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: var(--transition);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .form-actions .btn-primary {
+      flex: 1;
+      margin-top: 0;
+    }
+
+    .form-actions .btn-secondary {
+      margin-top: 0;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: var(--cyan);
+      color: #fff;
+      padding: 14px 20px;
+      width: 100%;
+      margin-top: 20px;
+      box-shadow: 0 4px 6px rgba(0, 153, 206, 0.15);
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn-edit {
+      background: #EEF5FA;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-edit:hover {
+      background: #E0EDF5;
+    }
+
+    .btn-finish {
+      background: #E8F7EE;
+      color: #19733A;
+      border: 1px solid #A9DCBA;
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-finish:hover {
+      background: #D8F0E1;
+    }
+
+    .btn-delete {
+      background: transparent;
+      color: var(--red);
+      border: 1px solid #F0CACA;
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-delete:hover {
+      background: rgba(201, 75, 75, 0.08);
+    }
+
+    .btn-primary:hover {
+      background: var(--cyan-hover);
+      box-shadow: 0 6px 12px rgba(0, 153, 206, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg);
+      border-color: var(--muted);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--red);
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(201, 75, 75, 0.08);
+    }
+
+    .msg {
+      font-size: 13.5px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-top: 16px;
+      display: none;
+      font-weight: 500;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .msg.ok {
+      background: #E6F5EC;
+      color: var(--green);
+      display: block;
+      border-left: 4px solid var(--green);
+    }
+
+    .msg.err {
+      background: #FBEAEA;
+      color: var(--red);
+      display: block;
+      border-left: 4px solid var(--red);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .kpis {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .kpi:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .kpi .val {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -1px;
+    }
+
+    .kpi .lab {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+    }
+
+    .bar-label {
+      width: 180px;
+      flex-shrink: 0;
+      color: var(--text);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-track {
+      flex: 1;
+      background: #EEF2F5;
+      border-radius: 8px;
+      height: 18px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan) 0%, #4cc4f2 100%);
+      border-radius: 8px;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .bar-val {
+      width: 60px;
+      text-align: right;
+      color: var(--text);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .member-collab-block {
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #EEF2F5;
+    }
+
+    .member-collab-block:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .collab-details {
+      margin: 4px 0 0 12px;
+      padding-left: 12px;
+      border-left: 3px solid #D6E8F2;
+    }
+
+    .collab-detail-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      font-size: 12.5px;
+    }
+
+    .collab-detail-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .collab-with {
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .collab-what {
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .collab-detail-h {
+      flex-shrink: 0;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .collab-detail-empty {
+      padding: 6px 0;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .solo-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 0;
+      font-size: 12.5px;
+    }
+
+    .solo-bar-row .collab-detail-text {
+      width: 200px;
+      flex-shrink: 0;
+    }
+
+    .solo-bar-track {
+      flex: 1;
+      background: #EEF2F5;
+      border-radius: 8px;
+      height: 12px;
+      overflow: hidden;
+    }
+
+    .solo-fill {
+      background: linear-gradient(90deg, #7A8FA3 0%, #A8B8C6 100%);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: #F8FAFC;
+      color: var(--navy);
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      color: var(--text);
+    }
+
+    tr:hover td {
+      background: #F8FAFC;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .badge.encours {
+      background: #FFFBEB;
+      color: var(--amber);
+      border: 1px solid #FEF3C7;
+    }
+
+    .badge.termine {
+      background: #ECFDF5;
+      color: var(--green);
+      border: 1px solid #D1FAE5;
+    }
+
+    .badge.planifie {
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1px solid #BFDBFE;
+    }
+
+    .badge.bloque {
+      background: #FEF2F2;
+      color: var(--red);
+      border: 1px solid #FEE2E2;
+    }
+
+    .badge.attente {
+      background: #F1F5F9;
+      color: var(--muted);
+      border: 1px solid #E2E8F0;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .filters {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 40px 10px;
+    }
+
+    .tablewrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .connection-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      margin-bottom: 8px;
+      width: fit-content;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff4d4d;
+    }
+
+    .status-dot.connected {
+      background: #2E9E5B;
+    }
+
+    .offline-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #FBEAEA;
+      color: var(--red);
+      border: 1px solid #F0CACA;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .offline-banner.visible {
+      display: flex;
+    }
+
+    .version-badge {
+      font-size: 11px;
+      color: #CFE3EE;
+      margin-top: 4px;
+      opacity: 0.85;
+    }
+
+    .toggle-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <img class="brand-logo" src="assets/logo.png" alt="RESENS">
+      <div class="brand-text">
+        <h1>Time Sheet</h1>
+        <div class="sub">Saisie du temps de travail par tâche et par projet</div>
+        <div class="version-badge" id="appVersion"></div>
+      </div>
+    </div>
+    <div>
+      <div class="connection-status">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Connexion...</span>
+        <span class="action-link" id="retryConnBtn" style="margin-left:8px;display:none;">Réessayer</span>
+      </div>
+      <div class="who" id="whoBox">
+        <b>Visiteur</b><br>
+        <span>Non configuré</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="offline-banner" id="offlineBanner">
+    <span>Serveur injoignable — vérifiez que le service RESENS tourne sur la machine hôte.</span>
+    <button class="btn-secondary" id="retryConnBtn2" type="button">Réessayer</button>
+  </div>
+
+  <!-- Login view -->
+  <div id="loginScreen" class="card">
+    <div class="login-brand">
+      <div class="login-brand-mark">
+        <img src="assets/logo.png" alt="RESENS">
+      </div>
+    </div>
+    <h2>Identification</h2>
+    <label for="loginNom">Nom et prénom</label>
+    <input type="text" id="loginNom" list="nomsList" placeholder="Ex. Ahmed Ben Salah">
+    <datalist id="nomsList"></datalist>
+
+    <label for="loginPoste">Poste</label>
+    <select id="loginPoste">
+      <option value="">-- Sélectionner --</option>
+      <!-- Filled from Excel data via /api/roles -->
+      <option value="__autre__">Autre (à préciser)</option>
+    </select>
+
+    <div id="posteAutreWrap" class="hidden">
+      <label for="posteAutre">Préciser le poste</label>
+      <input type="text" id="posteAutre" placeholder="Ex. Ingénieur Qualité">
+    </div>
+
+    <button class="btn-primary" id="loginBtn">Continuer</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <!-- Main Application Dashboard -->
+  <div id="appScreen" class="hidden">
+    <div class="tabs">
+      <button class="tab active" data-tab="saisie">Saisie du jour</button>
+      <button class="tab" data-tab="recap">Récapitulatif</button>
+      <button class="tab hidden" data-tab="admin" id="adminTabBtn">Admin</button>
+    </div>
+
+    <!-- Saisie Tab -->
+    <div id="tab-saisie">
+      <div class="card">
+        <h2 id="formTitle">Nouvelle activité</h2>
+        
+        <div class="row2">
+          <div id="singleDateWrap">
+            <label for="fDate">Date</label>
+            <input type="date" id="fDate">
+          </div>
+          <div id="absenceDatesWrap" class="hidden">
+            <div class="row2" style="margin:0;">
+              <div>
+                <label for="fAbsenceDu">Date début</label>
+                <input type="date" id="fAbsenceDu">
+              </div>
+              <div>
+                <label for="fAbsenceAu">Date fin</label>
+                <input type="date" id="fAbsenceAu">
+              </div>
+            </div>
+          </div>
+          <div id="activityTimeWrap">
+            <label>Heures de l’activité</label>
+            <div class="time-add-control">
+              <span class="time-start-group">
+                Début
+                <input type="time" id="fStartTime">
+              </span>
+              <button type="button" id="subtract30Btn">−30 min</button>
+              <button type="button" id="add30Btn">+30 min</button>
+              <button type="button" id="add60Btn">+1 heure</button>
+              <span class="time-preview" id="timePreview">Fin : --:--</span>
+            </div>
+            <input type="hidden" id="fHeures" value="0">
+          </div>
+        </div>
+
+        <div class="row2" id="collaborationWrap">
+          <div>
+            <label for="fCollaboratorToggle">Collaboration avec</label>
+            <div id="fCollaboratorDropdown" class="collab-dropdown">
+              <button type="button" id="fCollaboratorToggle" class="collab-dropdown-toggle">
+                Aucun collaborateur
+              </button>
+              <div id="fCollaboratorList" class="collab-dropdown-menu" role="listbox" aria-multiselectable="true"></div>
+            </div>
+            <div style="margin-top:6px;font-size:12px;color:var(--muted);">Ouvrez la liste et cochez plusieurs personnes.</div>
+          </div>
+          <div>
+            <label for="fCollaboratorPoste">Poste(s) du/des collaborateur(s)</label>
+            <input type="text" id="fCollaboratorPoste" readonly placeholder="Sélectionnez un ou plusieurs collaborateurs">
+          </div>
+        </div>
+
+        <label for="fTache">Tâche</label>
+        <input type="text" id="fTache" list="tachesList"
+               placeholder="Tapez pour rechercher ou ajoutez une nouvelle tâche">
+        <datalist id="tachesList"></datalist>
+
+        <div id="essaiLabWrap" class="hidden">
+          <label for="fEssai">Type d'essai laboratoire <span style="color:var(--red);">*</span></label>
+          <input type="text" id="fEssai" list="essaisList"
+                 placeholder="Tapez pour rechercher un essai">
+          <datalist id="essaisList"></datalist>
+        </div>
+
+        <div id="activityDetailsWrap">
+          <label for="fProjet">Projet</label>
+          <input type="text" id="fProjet" list="projetsList" placeholder="Ex. CDC Site RESENS">
+          <datalist id="projetsList"></datalist>
+
+          <label for="fClient">Client <span style="color:var(--red);">*</span></label>
+          <input type="text" id="fClient" placeholder="Saisir le nom du client">
+
+          <label for="fStatut">Statut</label>
+          <select id="fStatut">
+            <option>En cours</option>
+            <option>Terminé</option>
+            <option>Bloqué</option>
+            <option>En attente</option>
+          </select>
+        </div>
+
+        <label for="fDesc">Description / remarques</label>
+        <textarea id="fDesc" placeholder="Détails de l'activité (facultatif)"></textarea>
+
+        <div class="form-actions">
+          <button class="btn-primary" id="saveBtn">Enregistrer l'activité</button>
+          <button class="btn-secondary hidden" id="cancelEditBtn" type="button">Annuler</button>
+        </div>
+        <div class="msg" id="saveMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Mes activités du jour</h2>
+        <div id="todayList" class="tablewrap"></div>
+      </div>
+    </div>
+
+    <!-- Recap Tab -->
+    <div id="tab-recap" class="hidden">
+      <div class="card">
+        <h2>Filtres</h2>
+        <div class="filters">
+          <div>
+            <label>Du</label>
+            <input type="date" id="filDu">
+          </div>
+          <div>
+            <label>Au</label>
+            <input type="date" id="filAu">
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs Dashboard -->
+      <div class="kpis">
+        <div class="kpi">
+          <div class="val" id="kpiTotal">0</div>
+          <div class="lab">Heures totales</div>
+        </div>
+        <div class="kpi">
+          <div class="val" id="kpiCount">0</div>
+          <div class="lab">Activités</div>
+        </div>
+        <div class="kpi">
+          <div class="val" id="kpiCollab">0</div>
+          <div class="lab">Collaborateurs</div>
+        </div>
+        <div class="kpi">
+          <div class="val" id="kpiProj">0</div>
+          <div class="lab">Projets actifs</div>
+        </div>
+      </div>
+
+      <!-- Bar Charts -->
+      <div class="card">
+        <h2>Heures par projet</h2>
+        <div id="barProjet"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="barCollabTitle">Heures par collaborateur</h2>
+        <p id="barCollabHint" class="hidden" style="margin:0 0 12px;color:var(--muted);font-size:13px;">
+          Pour chaque membre : collaborations (avec qui / sur quoi) et tâches faites seul.
+        </p>
+        <div id="barCollab"></div>
+      </div>
+
+      <div class="card hidden" id="cardTlCollab">
+        <h2>Mes collaborations</h2>
+        <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">Personnes avec lesquelles <strong>vous</strong> avez travaillé.</p>
+        <div id="barTlCollab"></div>
+      </div>
+
+      <!-- Raw Activities list -->
+      <div class="card">
+        <h2>Détail des activités</h2>
+        <button class="btn-secondary" id="exportCsvBtn" type="button" style="margin-bottom:12px;">Exporter CSV</button>
+        <div id="recapTable" class="tablewrap"></div>
+      </div>
+    </div>
+
+    <!-- Admin Tab (visible only for admins) -->
+    <div id="tab-admin" class="hidden">
+      <div class="card">
+        <h2>Saisies manquantes aujourd'hui</h2>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:13px;">
+          Membres <strong>actifs de votre équipe</strong> sans activité aujourd'hui.
+          Une alerte dédiée est envoyée à votre canal Teams à 14:00.
+        </p>
+        <button class="btn-secondary" id="refreshMissedBtn" type="button" style="margin-bottom:14px;">Actualiser</button>
+        <button class="btn-secondary" id="testTeamsBtn" type="button" style="margin-bottom:14px;margin-left:8px;">Envoyer une alerte</button>
+        <button class="btn-secondary" id="testMorningBtn" type="button" style="margin-bottom:14px;margin-left:8px;">Envoyer un rappel</button>
+        <button class="btn-secondary" id="backupNowBtn" type="button" style="margin-bottom:14px;margin-left:8px;">Sauvegarder la base</button>
+        <div id="missedList" class="tablewrap"></div>
+        <div class="msg" id="adminMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="teamAdminTitle">Mon équipe</h2>
+        <p style="margin:0 0 14px;color:var(--muted);font-size:13px;">
+          Désactivez les membres partis pour qu'ils ne déclenchent plus d'alertes.
+        </p>
+        <div id="teamAdminList" class="tablewrap"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Reference the client renderer logic -->
+<script src="renderer.js"></script>
+</body>
+</html>

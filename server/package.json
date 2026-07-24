@@ -1,0 +1,28 @@
+{
+  "name": "resens-time-tracker-server",
+  "version": "1.0.0",
+  "description": "Central Server for RESENS Daily Time Tracker",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "import-excel": "node import-excel.js",
+    "service:install": "node install-service.js",
+    "service:uninstall": "node uninstall-service.js",
+    "service:restart": "node restart-service.js",
+    "service:ensure": "powershell -NoProfile -ExecutionPolicy Bypass -File ./ensure-service.ps1",
+    "backup": "node -e \"require('./backup').runBackup().catch(err => { console.error(err); process.exit(1); })\"",
+    "clear-db": "node clear-db.js",
+    "migrate:sqlserver": "node migrate-sqlite-to-sqlserver.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mssql": "^12.7.0",
+    "node-cron": "^3.0.3",
+    "node-windows": "^1.0.0-beta.8",
+    "sqlite": "^5.1.1",
+    "sqlite3": "^5.1.7",
+    "xlsx": "^0.18.5"
+  }
+}

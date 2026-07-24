@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Environment / secrets
+.env
+*.env.local
+
+server/backups/
+server/database.sqlite
+server/database.sqlite-*
+server/migration-backups/
+*.bak
+
+# Electron build output
+desktop/dist/
+desktop/out/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

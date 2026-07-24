@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RESENS — Suivi quotidien</title>
+<style>
+  :root{
+    --navy:#1B3759;
+    --cyan:#0099CE;
+    --bg:#F4F7F9;
+    --card:#FFFFFF;
+    --border:#E1E7EC;
+    --text:#243447;
+    --muted:#6B7A8C;
+    --green:#2E9E5B;
+    --amber:#D98A1D;
+    --red:#C94B4B;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:Arial, "Helvetica Neue", Helvetica, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:24px 16px 60px;}
+  header{
+    background:var(--navy);
+    color:#fff;
+    padding:22px 20px;
+    border-radius:12px;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  header h1{font-size:19px;margin:0;font-weight:700;}
+  header .sub{font-size:12.5px;color:#CFE3EE;margin-top:4px;}
+  .who{font-size:13px;text-align:right;}
+  .who b{color:#fff;}
+  .who span{color:#CFE3EE;}
+  .tabs{display:flex;gap:8px;margin-bottom:18px;}
+  .tab{
+    flex:1;
+    text-align:center;
+    padding:11px;
+    border-radius:10px;
+    background:#E7EEF3;
+    color:var(--navy);
+    font-weight:700;
+    font-size:14px;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+  .tab.active{background:var(--navy);color:#fff;}
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:20px;
+    margin-bottom:16px;
+  }
+  .card h2{font-size:15px;margin:0 0 14px;color:var(--navy);}
+  label{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 5px;font-weight:700;}
+  label:first-child{margin-top:0;}
+  input[type=text],input[type=date],input[type=number],select,textarea{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:14px;
+    font-family:inherit;
+    background:#fff;
+    color:var(--text);
+  }
+  textarea{resize:vertical;min-height:60px;}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,153,206,0.15);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  @media(max-width:640px){.row2,.row3{grid-template-columns:1fr;}}
+  button{
+    font-family:inherit;
+    cursor:pointer;
+    border:none;
+    border-radius:8px;
+    font-weight:700;
+    font-size:14px;
+  }
+  .btn-primary{
+    background:var(--cyan);
+    color:#fff;
+    padding:12px 18px;
+    width:100%;
+    margin-top:16px;
+  }
+  .btn-primary:hover{background:#0080ac;}
+  .btn-secondary{
+    background:#fff;
+    color:var(--navy);
+    border:1px solid var(--border);
+    padding:8px 14px;
+  }
+  .btn-ghost{background:transparent;color:var(--red);padding:4px 8px;font-size:12px;}
+  .msg{font-size:13px;padding:10px 12px;border-radius:8px;margin-top:10px;display:none;}
+  .msg.ok{background:#E6F5EC;color:var(--green);display:block;}
+  .msg.err{background:#FBEAEA;color:var(--red);display:block;}
+  .hidden{display:none !important;}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+  @media(max-width:640px){.kpis{grid-template-columns:1fr 1fr;}}
+  .kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;}
+  .kpi .val{font-size:22px;font-weight:700;color:var(--navy);}
+  .kpi .lab{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:13px;}
+  .bar-label{width:150px;flex-shrink:0;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .bar-track{flex:1;background:#EEF2F5;border-radius:6px;height:16px;overflow:hidden;}
+  .bar-fill{height:100%;background:var(--cyan);border-radius:6px;}
+  .bar-val{width:48px;text-align:right;color:var(--muted);flex-shrink:0;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th{background:#F0F4F7;color:var(--navy);text-align:left;padding:8px 10px;font-size:11.5px;text-transform:uppercase;letter-spacing:.3px;}
+  td{padding:8px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;}
+  .badge.encours{background:#FDF0DC;color:var(--amber);}
+  .badge.termine{background:#E6F5EC;color:var(--green);}
+  .badge.bloque{background:#FBEAEA;color:var(--red);}
+  .badge.attente{background:#EAEDF0;color:var(--muted);}
+  .filters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px;}
+  @media(max-width:640px){.filters{grid-template-columns:1fr 1fr;}}
+  .empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 10px;}
+  .tablewrap{overflow-x:auto;}
+  .switchuser{font-size:12px;color:var(--cyan);cursor:pointer;text-decoration:underline;margin-left:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>RESENS — Suivi quotidien R&D / Ingénierie</h1>
+      <div class="sub">Saisie du temps de travail par tâche et par projet</div>
+    </div>
+    <div class="who" id="whoBox"></div>
+  </header>
+
+  <div id="loginScreen" class="card">
+    <h2>Identification</h2>
+    <label for="loginNom">Nom et prénom</label>
+    <input type="text" id="loginNom" list="nomsList" placeholder="Ex. Ahmed Ben Salah">
+    <datalist id="nomsList"></datalist>
+
+    <label for="loginPoste">Poste</label>
+    <select id="loginPoste">
+      <option value="">-- Sélectionner --</option>
+      <option value="Chef de projet">Chef de projet</option>
+      <option value="Ingénieur R&D">Ingénieur R&D</option>
+      <option value="Ingénieur Process">Ingénieur Process</option>
+      <option value="Technicien d'essais">Technicien d'essais</option>
+      <option value="__autre__">Autre (à préciser)</option>
+    </select>
+
+    <div id="posteAutreWrap" class="hidden">
+      <label for="posteAutre">Préciser le poste</label>
+      <input type="text" id="posteAutre" placeholder="Ex. Ingénieur Qualité">
+    </div>
+
+    <button class="btn-primary" id="loginBtn">Continuer</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <div id="appScreen" class="hidden">
+    <div class="tabs">
+      <div class="tab active" data-tab="saisie">Saisie du jour</div>
+      <div class="tab" data-tab="recap">Récap</div>
+    </div>
+
+    <div id="tab-saisie">
+      <div class="card">
+        <h2>Nouvelle activité</h2>
+        <div class="row2">
+          <div>
+            <label for="fDate">Date</label>
+            <input type="date" id="fDate">
+          </div>
+          <div>
+            <label for="fHeures">Heures passées</label>
+            <input type="number" id="fHeures" min="0" max="14" step="0.5" placeholder="Ex. 3.5">
+          </div>
+        </div>
+
+        <label for="fTache">Tâche</label>
+        <select id="fTache"></select>
+        <div id="tacheAutreWrap" class="hidden">
+          <label for="fTacheAutre">Préciser la tâche</label>
+          <input type="text" id="fTacheAutre" placeholder="Décrire la tâche">
+        </div>
+
+        <label for="fProjet">Projet</label>
+        <input type="text" id="fProjet" list="projetsList" placeholder="Ex. CDC Site RESENS">
+        <datalist id="projetsList"></datalist>
+
+        <label for="fStatut">Statut</label>
+        <select id="fStatut">
+          <option>En cours</option>
+          <option>Terminé</option>
+          <option>Bloqué</option>
+          <option>En attente</option>
+        </select>
+
+        <label for="fDesc">Description / remarques</label>
+        <textarea id="fDesc" placeholder="Détails de l'activité (facultatif)"></textarea>
+
+        <button class="btn-primary" id="saveBtn">Enregistrer l'activité</button>
+        <div class="msg" id="saveMsg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Mes activités du jour</h2>
+        <div id="todayList" class="tablewrap"></div>
+      </div>
+    </div>
+
+    <div id="tab-recap" class="hidden">
+      <div class="card">
+        <h2>Filtres</h2>
+        <div class="filters">
+          <div>
+            <label>Du</label>
+            <input type="date" id="filDu">
+          </div>
+          <div>
+            <label>Au</label>
+            <input type="date" id="filAu">
+          </div>
+          <div>
+            <label>Collaborateur</label>
+            <select id="filNom"><option value="">Tous</option></select>
+          </div>
+          <div>
+            <label>Poste</label>
+            <select id="filPoste"><option value="">Tous</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><div class="val" id="kpiTotal">0</div><div class="lab">Heures totales</div></div>
+        <div class="kpi"><div class="val" id="kpiCount">0</div><div class="lab">Activités</div></div>
+        <div class="kpi"><div class="val" id="kpiCollab">0</div><div class="lab">Collaborateurs</div></div>
+        <div class="kpi"><div class="val" id="kpiProj">0</div><div class="lab">Projets actifs</div></div>
+      </div>
+
+      <div class="card">
+        <h2>Heures par projet</h2>
+        <div id="barProjet"></div>
+      </div>
+
+      <div class="card">
+        <h2>Heures par collaborateur</h2>
+        <div id="barCollab"></div>
+      </div>
+
+      <div class="card">
+        <h2>Détail des activités</h2>
+        <div id="recapTable" class="tablewrap"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const ROLES = {
+  "Chef de projet": [
+    "Planification et suivi de projet",
+    "Coordination équipe / réunions",
+    "Reporting client",
+    "Gestion budget et ressources",
+    "Rédaction CDC / spécifications",
+    "Validation des livrables",
+    "Relation fournisseurs / partenaires"
+  ],
+  "Ingénieur R&D": [
+    "Veille technologique / recherche bibliographique",
+    "Conception et développement de solution",
+    "Simulation numérique (FEA/CFD)",
+    "Analyse de données / IA-ML",
+    "Rédaction rapport technique",
+    "Tests et validation de prototype"
+  ],
+  "Ingénieur Process": [
+    "Analyse et cartographie du process",
+    "Optimisation process de fabrication",
+    "AMDEC process",
+    "Support production / résolution de problèmes",
+    "Rédaction gammes / instructions de travail",
+    "Suivi des non-conformités"
+  ],
+  "Technicien d'essais": [
+    "Préparation éprouvettes / échantillons",
+    "Réalisation d'essais mécaniques",
+    "Analyse métallurgique / microscopie",
+    "Étalonnage et maintenance des équipements",
+    "Rédaction rapport d'essai"
+  ]
+};
+const GENERIC_TASKS = ["Réunion / coordination", "Formation", "Administratif", "Support autre équipe"];
+const AUTRE_TAG = "__autre__";
+
+let user = null;
+let allEntries = [];
+
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+
+function tasksForRole(role){
+  return (ROLES[role] || []).concat(GENERIC_TASKS);
+}
+
+async function storageGet(key, shared){
+  try{
+    const r = await window.storage.get(key, shared);
+    return r ? r.value : null;
+  }catch(e){ return null; }
+}
+async function storageSet(key, value, shared){
+  try{ return await window.storage.set(key, value, shared); }
+  catch(e){ console.error('storage set failed', e); return null; }
+}
+
+async function loadKnownNames(){
+  const raw = await storageGet('meta:collaborateurs', true);
+  return raw ? JSON.parse(raw) : [];
+}
+async function saveKnownName(nom, poste){
+  const list = await loadKnownNames();
+  const existing = list.find(x => x.nom.toLowerCase() === nom.toLowerCase());
+  if(existing){ existing.poste = poste; }
+  else{ list.push({nom, poste}); }
+  await storageSet('meta:collaborateurs', JSON.stringify(list), true);
+  return list;
+}
+async function loadKnownProjects(){
+  const raw = await storageGet('meta:projets', true);
+  return raw ? JSON.parse(raw) : [
+    "CDC Site CAVEO Groupe","CDC Site RESENS","Communication / Marketing","Qualité / AMDEC","Recrutement / RH"
+  ];
+}
+async function saveKnownProject(p){
+  if(!p) return;
+  const list = await loadKnownProjects();
+  if(!list.some(x => x.toLowerCase() === p.toLowerCase())){
+    list.push(p);
+    await storageSet('meta:projets', JSON.stringify(list), true);
+  }
+}
+async function loadAllEntries(){
+  const raw = await storageGet('entries_all', true);
+  return raw ? JSON.parse(raw) : [];
+}
+async function saveAllEntries(entries){
+  await storageSet('entries_all', JSON.stringify(entries), true);
+}
+
+function statutClass(s){
+  if(s==="En cours") return "encours";
+  if(s==="Terminé") return "termine";
+  if(s==="Bloqué") return "bloque";
+  return "attente";
+}
+
+function populateTacheSelect(role){
+  const sel = document.getElementById('fTache');
+  sel.innerHTML = '';
+  tasksForRole(role).forEach(t=>{
+    const o = document.createElement('option');
+    o.value = t; o.textContent = t;
+    sel.appendChild(o);
+  });
+  const auOpt = document.createElement('option');
+  auOpt.value = AUTRE_TAG; auOpt.textContent = "Autre (préciser)";
+  sel.appendChild(auOpt);
+}
+
+async function initLogin(){
+  const names = await loadKnownNames();
+  const dl = document.getElementById('nomsList');
+  dl.innerHTML = names.map(n=>`<option value="${n.nom}">`).join('');
+
+  document.getElementById('loginNom').addEventListener('input', (e)=>{
+    const match = names.find(n => n.nom.toLowerCase() === e.target.value.trim().toLowerCase());
+    if(match){
+      const sel = document.getElementById('loginPoste');
+      const has = Array.from(sel.options).some(o=>o.value===match.poste);
+      if(has){ sel.value = match.poste; document.getElementById('posteAutreWrap').classList.add('hidden'); }
+    }
+  });
+
+  document.getElementById('loginPoste').addEventListener('change', (e)=>{
+    document.getElementById('posteAutreWrap').classList.toggle('hidden', e.target.value !== AUTRE_TAG);
+  });
+
+  document.getElementById('loginBtn').addEventListener('click', async ()=>{
+    const nom = document.getElementById('loginNom').value.trim();
+    let poste = document.getElementById('loginPoste').value;
+    const msg = document.getElementById('loginMsg');
+    if(!nom || !poste){
+      msg.className = 'msg err'; msg.textContent = 'Merci de renseigner votre nom et votre poste.';
+      return;
+    }
+    if(poste === AUTRE_TAG){
+      const custom = document.getElementById('posteAutre').value.trim();
+      if(!custom){
+        msg.className = 'msg err'; msg.textContent = 'Merci de préciser votre poste.';
+        return;
+      }
+      poste = custom;
+    }
+    msg.className = 'msg'; msg.textContent = '';
+    await saveKnownName(nom, poste);
+    user = { nom, poste };
+    startApp();
+  });
+}
+
+function startApp(){
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  document.getElementById('whoBox').innerHTML = `<b>${user.nom}</b><br><span>${user.poste}</span> <span class="switchuser" id="switchUser">changer</span>`;
+  document.getElementById('switchUser').addEventListener('click', ()=>{
+    user = null;
+    document.getElementById('appScreen').classList.add('hidden');
+    document.getElementById('loginScreen').classList.remove('hidden');
+  });
+  document.getElementById('fDate').value = todayISO();
+  populateTacheSelect(user.poste);
+  refreshTodayList();
+  refreshRecap();
+}
+
+document.getElementById('fTache').addEventListener('change', (e)=>{
+  document.getElementById('tacheAutreWrap').classList.toggle('hidden', e.target.value !== AUTRE_TAG);
+});
+
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const which = tab.dataset.tab;
+    document.getElementById('tab-saisie').classList.toggle('hidden', which !== 'saisie');
+    document.getElementById('tab-recap').classList.toggle('hidden', which !== 'recap');
+    if(which === 'recap') refreshRecap();
+  });
+});
+
+document.getElementById('saveBtn').addEventListener('click', async ()=>{
+  const date = document.getElementById('fDate').value;
+  const heures = parseFloat(document.getElementById('fHeures').value);
+  let tache = document.getElementById('fTache').value;
+  const projet = document.getElementById('fProjet').value.trim();
+  const statut = document.getElementById('fStatut').value;
+  const desc = document.getElementById('fDesc').value.trim();
+  const msg = document.getElementById('saveMsg');
+
+  if(tache === AUTRE_TAG){
+    tache = document.getElementById('fTacheAutre').value.trim();
+  }
+
+  if(!date || !heures || heures <= 0 || !tache || !projet){
+    msg.className = 'msg err';
+    msg.textContent = 'Merci de renseigner au minimum : date, tâche, projet et heures.';
+    return;
+  }
+
+  const entry = {
+    id: Date.now() + '-' + Math.random().toString(36).slice(2,7),
+    date, nom: user.nom, poste: user.poste, tache, projet, heures, statut, desc
+  };
+
+  const entries = await loadAllEntries();
+  entries.push(entry);
+  await saveAllEntries(entries);
+  await saveKnownProject(projet);
+
+  msg.className = 'msg ok';
+  msg.textContent = 'Activité enregistrée.';
+  document.getElementById('fHeures').value = '';
+  document.getElementById('fDesc').value = '';
+  document.getElementById('fTacheAutre').value = '';
+
+  refreshTodayList();
+  refreshFilterOptions();
+});
+
+async function refreshTodayList(){
+  const entries = await loadAllEntries();
+  const date = document.getElementById('fDate').value || todayISO();
+  const mine = entries.filter(e => e.nom === user.nom && e.date === date)
+    .sort((a,b)=> b.id.localeCompare(a.id));
+  const box = document.getElementById('todayList');
+  if(mine.length === 0){
+    box.innerHTML = `<div class="empty">Aucune activité enregistrée pour cette date.</div>`;
+    return;
+  }
+  let html = `<table><thead><tr><th>Tâche</th><th>Projet</th><th>Heures</th><th>Statut</th></tr></thead><tbody>`;
+  mine.forEach(e=>{
+    html += `<tr><td>${escapeHtml(e.tache)}</td><td>${escapeHtml(e.projet)}</td><td>${e.heures.toFixed(1)}</td><td><span class="badge ${statutClass(e.statut)}">${e.statut}</span></td></tr>`;
+  });
+  html += `</tbody></table>`;
+  box.innerHTML = html;
+}
+document.getElementById('fDate').addEventListener('change', refreshTodayList);
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function refreshFilterOptions(){
+  const names = await loadKnownNames();
+  const selNom = document.getElementById('filNom');
+  const curNom = selNom.value;
+  selNom.innerHTML = '<option value="">Tous</option>' + names.map(n=>`<option value="${n.nom}">${n.nom}</option>`).join('');
+  selNom.value = curNom;
+
+  const postes = [...new Set(names.map(n=>n.poste))];
+  const selPoste = document.getElementById('filPoste');
+  const curPoste = selPoste.value;
+  selPoste.innerHTML = '<option value="">Tous</option>' + postes.map(p=>`<option value="${p}">${p}</option>`).join('');
+  selPoste.value = curPoste;
+
+  const projects = await loadKnownProjects();
+  document.getElementById('projetsList').innerHTML = projects.map(p=>`<option value="${p}">`).join('');
+}
+
+['filDu','filAu','filNom','filPoste'].forEach(id=>{
+  document.getElementById(id).addEventListener('change', refreshRecap);
+});
+
+async function refreshRecap(){
+  await refreshFilterOptions();
+  const entries = await loadAllEntries();
+  const du = document.getElementById('filDu').value;
+  const au = document.getElementById('filAu').value;
+  const fNom = document.getElementById('filNom').value;
+  const fPoste = document.getElementById('filPoste').value;
+
+  const filtered = entries.filter(e=>{
+    if(du && e.date < du) return false;
+    if(au && e.date > au) return false;
+    if(fNom && e.nom !== fNom) return false;
+    if(fPoste && e.poste !== fPoste) return false;
+    return true;
+  });
+
+  const totalH = filtered.reduce((s,e)=>s+e.heures,0);
+  document.getElementById('kpiTotal').textContent = totalH.toFixed(1);
+  document.getElementById('kpiCount').textContent = filtered.length;
+  document.getElementById('kpiCollab').textContent = new Set(filtered.map(e=>e.nom)).size;
+  document.getElementById('kpiProj').textContent = new Set(filtered.map(e=>e.projet)).size;
+
+  renderBars('barProjet', sumBy(filtered, 'projet'));
+  renderBars('barCollab', sumBy(filtered, 'nom'));
+
+  const tableBox = document.getElementById('recapTable');
+  if(filtered.length === 0){
+    tableBox.innerHTML = `<div class="empty">Aucune activité pour ces filtres.</div>`;
+    return;
+  }
+  const sorted = [...filtered].sort((a,b)=> b.date.localeCompare(a.date));
+  let html = `<table><thead><tr><th>Date</th><th>Collaborateur</th><th>Poste</th><th>Tâche</th><th>Projet</th><th>Heures</th><th>Statut</th></tr></thead><tbody>`;
+  sorted.forEach(e=>{
+    html += `<tr><td>${formatDate(e.date)}</td><td>${escapeHtml(e.nom)}</td><td>${escapeHtml(e.poste)}</td><td>${escapeHtml(e.tache)}</td><td>${escapeHtml(e.projet)}</td><td>${e.heures.toFixed(1)}</td><td><span class="badge ${statutClass(e.statut)}">${e.statut}</span></td></tr>`;
+  });
+  html += `</tbody></table>`;
+  tableBox.innerHTML = html;
+}
+
+function sumBy(entries, key){
+  const map = {};
+  entries.forEach(e=>{ map[e[key]] = (map[e[key]]||0) + e.heures; });
+  return Object.entries(map).sort((a,b)=>b[1]-a[1]);
+}
+
+function renderBars(containerId, pairs){
+  const box = document.getElementById(containerId);
+  if(pairs.length === 0){ box.innerHTML = `<div class="empty">Pas de données.</div>`; return; }
+  const max = Math.max(...pairs.map(p=>p[1]));
+  box.innerHTML = pairs.map(([label,val])=>{
+    const pct = max > 0 ? (val/max*100) : 0;
+    return `<div class="bar-row">
+      <div class="bar-label" title="${escapeHtml(label)}">${escapeHtml(label)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="bar-val">${val.toFixed(1)}h</div>
+    </div>`;
+  }).join('');
+}
+
+function formatDate(iso){
+  const [y,m,d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+initLogin();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+# Builds & publishes the Windows installer from GitHub's servers
+# (avoids Fortinet blocking api.github.com on your office PC).
+#
+# How to run:
+#   Actions → "Release desktop" → Run workflow
+# Or push a tag: git tag v1.1.4 && git push origin v1.1.4
+name: Release desktop
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: |
+          if (Test-Path package-lock.json) { npm ci } else { npm install }
+
+      - name: Build and publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run publish

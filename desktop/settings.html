@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configuration — RESENS</title>
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #1B3759;
+      --cyan: #0099CE;
+      --cyan-hover: #0080ac;
+      --bg: #F4F7F9;
+      --card: #FFFFFF;
+      --border: #E1E7EC;
+      --text: #243447;
+      --muted: #6B7A8C;
+      --green: #2E9E5B;
+      --red: #C94B4B;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    h1 {
+      font-size: 16px;
+      margin: 0 0 16px;
+      color: var(--navy);
+      font-weight: 700;
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 12px 0 4px;
+      font-weight: 600;
+    }
+
+    input[type=text],
+    input[type=time] {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13.5px;
+      background: #fff;
+      color: var(--text);
+      transition: all 0.2s;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 153, 206, 0.15);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 10px;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .checkbox-row label {
+      margin: 0;
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: auto;
+      padding-top: 16px;
+    }
+
+    button {
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-save {
+      background: var(--cyan);
+      color: #fff;
+      box-shadow: 0 2px 4px rgba(0, 153, 206, 0.15);
+    }
+
+    .btn-save:hover {
+      background: var(--cyan-hover);
+      box-shadow: 0 4px 8px rgba(0, 153, 206, 0.2);
+    }
+
+    .btn-cancel {
+      background: #fff;
+      color: var(--navy);
+      border: 1px solid var(--border);
+    }
+
+    .btn-cancel:hover {
+      background: var(--bg);
+    }
+
+    .msg {
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-top: 12px;
+      display: none;
+      font-weight: 500;
+    }
+
+    .msg.ok {
+      background: #E6F5EC;
+      color: var(--green);
+      display: block;
+      border-left: 3px solid var(--green);
+    }
+
+    .msg.err {
+      background: #FBEAEA;
+      color: var(--red);
+      display: block;
+      border-left: 3px solid var(--red);
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Configuration RESENS</h1>
+  
+  <label for="serverUrl">Adresse du serveur central (URL API)</label>
+  <input type="text" id="serverUrl" placeholder="Ex. http://localhost:3000 ou http://192.168.1.50:3000">
+  
+  <label for="checkinTime">Heure du rappel d'activité quotidien</label>
+  <input type="time" id="checkinTime">
+
+  <label for="repromptTime">Second rappel (si toujours vide)</label>
+  <input type="time" id="repromptTime">
+
+  <div class="checkbox-row">
+    <input type="checkbox" id="autostart">
+    <label for="autostart">Lancer l'application au démarrage</label>
+  </div>
+
+  <div class="msg" id="settingsMsg"></div>
+
+  <div class="buttons">
+    <button class="btn-cancel" id="btnCancel">Annuler</button>
+    <button class="btn-save" id="btnSave">Enregistrer</button>
+  </div>
+</div>
+
+<script src="settings-renderer.js"></script>
+</body>
+</html>
