@@ -1,9 +1,10 @@
 const cron = require('node-cron');
 const fs = require('fs');
 const path = require('path');
+const https = require('https');
 const { getDb } = require('./db');
 const { runBackup } = require('./backup');
-const { TEAM_DEFINITIONS, getTeamByAdminRole } = require('./teams');
+const { TEAM_DEFINITIONS, SUPER_ADMIN_MANAGED_ROLES, getTeamByAdminRole } = require('./teams');
 
 const ALERT_STATE_PATH = path.join(__dirname, 'data', 'alert-state.json');
 
@@ -26,6 +27,49 @@ function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+/**
+ * Simple HTTPS POST using Node's built-in https module
+ */
+function httpsPost(url, payload) {
+  return new Promise((resolve, reject) => {
+    const urlObj = new URL(url);
+    const postData = JSON.stringify(payload);
+    
+    const options = {
+      hostname: urlObj.hostname,
+      port: urlObj.port || 443,
+      path: urlObj.pathname + urlObj.search,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(postData)
+      },
+      rejectUnauthorized: false
+    };
+    
+    const req = https.request(options, (res) => {
+      let data = '';
+      res.on('data', chunk => data += chunk);
+      res.on('end', () => {
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          resolve({ ok: true, status: res.statusCode, body: data });
+        } else {
+          reject(new Error(`HTTP ${res.statusCode}: ${data.slice(0, 300)}`));
+        }
+      });
+    });
+    
+    req.on('error', reject);
+    req.setTimeout(30000, () => {
+      req.destroy();
+      reject(new Error('Request timeout (30s)'));
+    });
+    
+    req.write(postData);
+    req.end();
+  });
+}
+
 async function postWebhook(webhookUrl, payload, label = 'Teams webhook') {
   const maxAttempts = Math.max(1, Number(process.env.ALERT_RETRY_ATTEMPTS || 3));
   const baseDelayMs = Math.max(200, Number(process.env.ALERT_RETRY_DELAY_MS || 2000));
@@ -33,17 +77,9 @@ async function postWebhook(webhookUrl, payload, label = 'Teams webhook') {
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      const response = await fetch(webhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      const bodyText = await response.text().catch(() => '');
-      if (!response.ok) {
-        throw new Error(`${label} HTTP ${response.status}: ${bodyText.slice(0, 300)}`);
-      }
+      const result = await httpsPost(webhookUrl, payload);
       if (attempt > 1) console.log(`${label} succeeded on attempt ${attempt}`);
-      return { ok: true, status: response.status, attempts: attempt };
+      return { ok: true, status: result.status, attempts: attempt };
     } catch (err) {
       lastError = err;
       console.warn(`${label} attempt ${attempt}/${maxAttempts} failed:`, err.message);
@@ -213,6 +249,8 @@ async function runTeamMissedCheckinAlert(adminRole, options = {}) {
 
 async function runMissedCheckinAlerts(options = {}) {
   const results = [];
+
+  // Alert each team TL
   for (const team of TEAM_DEFINITIONS) {
     try {
       results.push(await runTeamMissedCheckinAlert(team.adminRole, options));
@@ -226,6 +264,49 @@ async function runMissedCheckinAlerts(options = {}) {
       });
     }
   }
+
+  // Alert via ADMIN webhook for super admin managed roles (no TL)
+  if (SUPER_ADMIN_MANAGED_ROLES && SUPER_ADMIN_MANAGED_ROLES.length > 0) {
+    try {
+      const db = await getDb();
+      const checkDate = options.date || new Date().toLocaleDateString('en-CA');
+      const skipWeekends = String(process.env.ALERT_SKIP_WEEKENDS || 'true').toLowerCase() === 'true';
+      if (!options.force && skipWeekends && isWeekend(checkDate)) {
+        results.push({ sent: false, reason: 'weekend', team: 'Super Admin (sans TL)', date: checkDate });
+      } else {
+        const placeholders = SUPER_ADMIN_MANAGED_ROLES.map(() => '?').join(', ');
+        const missingUsers = await db.all(`
+          SELECT nom, poste, last_checkin_date FROM users
+          WHERE active = 1
+            AND poste IN (${placeholders})
+            AND nom NOT IN (
+              SELECT DISTINCT nom FROM entries WHERE date = ?
+            )
+          ORDER BY nom ASC
+        `, [...SUPER_ADMIN_MANAGED_ROLES, checkDate]);
+
+        if (missingUsers.length > 0 || options.force) {
+          const webhookUrl = (process.env.PROJECT_TEAM_WEBHOOK_URL || process.env.ADMIN_ALERT_WEBHOOK_URL || '').trim();
+          if (webhookUrl) {
+            const usersToReport = missingUsers.length > 0
+              ? missingUsers
+              : [{ nom: '(test)', poste: 'Aucun manquant — message de test' }];
+            const fakeTeam = { name: 'Équipe Projet / Design / Costing' };
+            const payload = buildTeamsPayload(usersToReport, checkDate, fakeTeam.name);
+            await postWebhook(webhookUrl, payload, `Teams alert (${fakeTeam.name})`);
+            console.log(`Teams alert sent for super admin managed roles.`);
+            results.push({ sent: true, team: fakeTeam.name, date: checkDate, users: usersToReport });
+          }
+        } else {
+          results.push({ sent: false, reason: 'none_missing', team: 'Super Admin (sans TL)', date: checkDate });
+        }
+      }
+    } catch (err) {
+      console.error('Missed check-in alert failed for super admin managed roles:', err.message);
+      results.push({ sent: false, team: 'Super Admin (sans TL)', error: err.message });
+    }
+  }
+
   return results;
 }
 
@@ -282,18 +363,24 @@ function resolveMorningWebhook(options = {}) {
   // Team-scoped: TL reminds only their own channel
   if (options.adminRole) {
     const team = getTeamByAdminRole(options.adminRole);
-    if (!team) {
-      const err = new Error('Ce poste ne gère aucune équipe.');
-      err.code = 'NO_TEAM';
-      throw err;
+    if (team) {
+      const url = (process.env[team.webhookEnv] || '').trim();
+      if (!url) {
+        const err = new Error(`${team.webhookEnv} is not set in server/.env`);
+        err.code = 'NO_WEBHOOK';
+        throw err;
+      }
+      return { webhookUrl: url, label: `Morning reminder (${team.name})`, team };
     }
-    const url = (process.env[team.webhookEnv] || '').trim();
-    if (!url) {
-      const err = new Error(`${team.webhookEnv} is not set in server/.env`);
+    
+    // Super Admin falls through to use ADMIN_ALERT_WEBHOOK_URL
+    const webhookUrl = (process.env.ADMIN_ALERT_WEBHOOK_URL || '').trim();
+    if (!webhookUrl) {
+      const err = new Error('ADMIN_ALERT_WEBHOOK_URL is not set in server/.env');
       err.code = 'NO_WEBHOOK';
       throw err;
     }
-    return { webhookUrl: url, label: `Morning reminder (${team.name})`, team };
+    return { webhookUrl, label: 'Morning reminder (RESENS Admin)', team: null };
   }
 
   // Scheduled / global: RESENS Admin only
@@ -307,10 +394,62 @@ function resolveMorningWebhook(options = {}) {
 }
 
 /**
- * Mon–Fri morning Teams reminder to enter & submit activity.
- * - Cron / catch-up → RESENS Admin only
- * - TL test button → that TL's team channel only
+ * Send morning reminder to ALL team channels separately (no admin general).
+ * Called by cron at 08:30 and catch-up.
  */
+async function runAllTeamsMorningReminder(options = {}) {
+  const today = options.date || new Date().toLocaleDateString('en-CA');
+  if (!options.force && isWeekend(today)) {
+    console.log(`Weekend (${today}) — morning reminder skipped.`);
+    return { sent: false, reason: 'weekend', date: today };
+  }
+
+  const state = loadAlertState();
+  if (!options.force && state.lastMorningReminder === today) {
+    console.log(`Morning reminder already sent for ${today}.`);
+    return { sent: false, reason: 'already_sent', date: today };
+  }
+
+  const payload = buildMorningReminderPayload(today);
+  const results = [];
+
+  // Send to each team's webhook
+  for (const team of TEAM_DEFINITIONS) {
+    const url = (process.env[team.webhookEnv] || '').trim();
+    if (url) {
+      try {
+        await postWebhook(url, payload, `Morning reminder (${team.name})`);
+        console.log(`Morning reminder sent to ${team.name}.`);
+        results.push({ sent: true, team: team.name });
+      } catch (err) {
+        console.error(`Morning reminder failed for ${team.name}:`, err.message);
+        results.push({ sent: false, team: team.name, error: err.message });
+      }
+    } else {
+      console.warn(`${team.webhookEnv} not set — skipping ${team.name}`);
+    }
+  }
+
+  // Send to Project/Design/Costing group (only while it has no TL in TEAM_DEFINITIONS)
+  const projectWebhook = (process.env.PROJECT_TEAM_WEBHOOK_URL || '').trim();
+  if (projectWebhook && SUPER_ADMIN_MANAGED_ROLES.length > 0) {
+    try {
+      await postWebhook(projectWebhook, payload, 'Morning reminder (Projet/Design/Costing)');
+      console.log('Morning reminder sent to Équipe Projet / Design / Costing.');
+      results.push({ sent: true, team: 'Équipe Projet / Design / Costing' });
+    } catch (err) {
+      console.error('Morning reminder failed for Projet/Design/Costing:', err.message);
+      results.push({ sent: false, team: 'Équipe Projet / Design / Costing', error: err.message });
+    }
+  }
+
+  // Remember "sent today" only if at least one channel received it, so catch-up can retry
+  const anySent = results.some(r => r.sent);
+  if (anySent) {
+    saveAlertState({ lastMorningReminder: today, lastMorningReminderAt: new Date().toISOString() });
+  }
+  return { sent: anySent, date: today, results };
+}
 async function runMorningReminder(options = {}) {
   const today = options.date || new Date().toLocaleDateString('en-CA');
   if (!options.force && isWeekend(today)) {
@@ -359,7 +498,7 @@ async function catchUpMorningReminder() {
 
   console.log('Catch-up: morning reminder not yet sent today — sending now...');
   try {
-    return await runMorningReminder({ date: today });
+    return await runAllTeamsMorningReminder({ date: today });
   } catch (err) {
     if (err.code === 'NO_WEBHOOK') console.warn(err.message);
     else console.error('Morning reminder catch-up failed:', err);
@@ -375,14 +514,13 @@ function startScheduler() {
 
   console.log(`Scheduler: Reminder="${reminderCron}" | Missed="${cronTime}" | Backup="${backupCron}" | Webhook=${webhookUrl ? 'configured' : 'NOT SET'} | CatchUp=${process.env.REMINDER_CATCHUP !== 'false'}`);
 
-  // Morning reminder Mon–Fri 08:30 — ask everyone to submit
+  // Morning reminder Mon–Fri 08:30 — send to each team channel separately
   cron.schedule(reminderCron, async () => {
     console.log('Running morning Teams reminder (enter & submit)...');
     try {
-      await runMorningReminder();
+      await runAllTeamsMorningReminder();
     } catch (err) {
-      if (err.code === 'NO_WEBHOOK') console.warn(err.message);
-      else console.error('Morning reminder failed:', err);
+      console.error('Morning reminder failed:', err);
     }
   });
 
@@ -411,8 +549,11 @@ module.exports = {
   runMissedCheckinAlerts,
   runTeamMissedCheckinAlert,
   runMorningReminder,
+  runAllTeamsMorningReminder,
   catchUpMorningReminder,
   getTeamMissingUsers,
   sendTeamsAlert,
-  buildTeamsPayload
+  buildTeamsPayload,
+  buildMorningReminderPayload,
+  postWebhook
 };

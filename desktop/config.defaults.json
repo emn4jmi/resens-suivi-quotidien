@@ -1,5 +1,5 @@
 {
-  "defaultServerUrl": "http://DESKTOP-MT8KS42:3000",
+  "defaultServerUrl": "http://192.168.1.60:3000",
   "github": {
     "owner": "emn4jmi",
     "repo": "resens-suivi-quotidien"

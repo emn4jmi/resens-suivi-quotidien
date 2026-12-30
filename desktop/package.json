@@ -1,13 +1,15 @@
 {
   "name": "resens-suivi-quotidien-desktop",
-  "version": "1.1.4",
-  "description": "Desktop application for RESENS Daily Time Tracker",
+  "version": "1.6.2",
+  "description": "RESENS Time Sheet desktop application",
   "main": "main.js",
   "author": "RESENS",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder --win nsis",
-    "publish": "electron-builder --win nsis --publish always"
+    "publish": "electron-builder --win nsis --publish always",
+    "build:win7": "electron-builder --win --config electron-builder-win7.config.js",
+    "publish:win7": "electron-builder --win --config electron-builder-win7.config.js --publish always"
   },
   "dependencies": {
     "electron-updater": "^6.3.9"
@@ -17,8 +19,8 @@
     "electron-builder": "^24.13.3"
   },
   "build": {
-    "appId": "com.resens.suivi-quotidien",
-    "productName": "RESENS Suivi Quotidien",
+    "appId": "com.resens.time-sheet",
+    "productName": "RESENS Time Sheet",
     "directories": {
       "output": "dist"
     },
@@ -26,6 +28,11 @@
       "main.js",
       "preload.js",
       "renderer.js",
+      "week.js",
+      "week.css",
+      "greeting.js",
+      "greeting.css",
+      "admin.css",
       "index.html",
       "settings.html",
       "settings-renderer.js",
@@ -44,7 +51,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "artifactName": "RESENS Suivi Quotidien Setup ${version}.${ext}"
+      "artifactName": "RESENS Time Sheet Setup ${version}.${ext}"
     },
     "publish": [
       {

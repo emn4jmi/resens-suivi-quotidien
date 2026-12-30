@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -24,6 +24,8 @@
       --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
       --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
       --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+
     }
 
     * {
@@ -36,16 +38,20 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
+      overflow-y: auto; /* Enable vertical scrolling */
+      overflow-x: hidden; /* Prevent horizontal scroll */
+      height: 100vh; /* Full viewport height */
     }
 
     .wrap {
       max-width: 1000px;
       margin: 0 auto;
       padding: 32px 24px 60px;
+      min-height: calc(100vh - 64px); /* Ensure content fills viewport */
     }
 
     header {
-      background: linear-gradient(135deg, var(--navy) 0%, #2b4f7a 100%);
+      background: linear-gradient(135deg, var(--navy) 0%, #3a6ba5 100%);
       color: #fff;
       padding: 20px 28px;
       border-radius: 16px;
@@ -306,7 +312,7 @@
       top: calc(100% + 4px);
       left: 0;
       right: 0;
-      max-height: 200px;
+      max-height: 300px; /* Increased from 200px for better visibility */
       overflow-y: auto;
       border: 1.5px solid var(--border);
       border-radius: 10px;
@@ -317,6 +323,97 @@
 
     .collab-dropdown.open .collab-dropdown-menu {
       display: block;
+    }
+    
+    /* Custom scrollable dropdown for Tâche, Projet, Essai */
+    .custom-dropdown {
+      position: relative;
+    }
+    
+    .custom-dropdown-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      transition: var(--transition);
+    }
+    
+    .custom-dropdown-input:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(0, 153, 206, 0.15);
+    }
+    
+    .custom-dropdown-menu {
+      display: none;
+      position: absolute;
+      z-index: 50;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 300px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border: 1.5px solid var(--cyan);
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 10px 24px rgba(15, 40, 70, 0.15);
+      padding: 4px;
+    }
+    
+    .custom-dropdown-menu.show {
+      display: block;
+    }
+    
+    .custom-dropdown-item {
+      padding: 10px 12px;
+      font-size: 13.5px;
+      cursor: pointer;
+      border-radius: 6px;
+      color: var(--text);
+      transition: var(--transition);
+    }
+    
+    .custom-dropdown-item:hover {
+      background: #F0F7FB;
+      color: var(--cyan);
+    }
+    
+    .custom-dropdown-item.selected {
+      background: #E6F4F9;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+    
+    .custom-dropdown-empty {
+      padding: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      font-style: italic;
+    }
+    
+    /* Custom scrollbar for dropdowns */
+    .custom-dropdown-menu::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .custom-dropdown-menu::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    
+    .custom-dropdown-menu::-webkit-scrollbar-thumb {
+      background: #0099CE;
+      border-radius: 10px;
+    }
+    
+    .custom-dropdown-menu::-webkit-scrollbar-thumb:hover {
+      background: #0080ac;
     }
 
     .collab-option {
@@ -546,6 +643,112 @@
       display: none !important;
     }
 
+    /* Smooth page transition animations */
+    #tab-saisie, #tab-recap, #tab-admin {
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Enhanced cursor animations */
+    * {
+      cursor: default;
+    }
+
+    a, button, .tab, .switchuser, .btn-edit, .btn-delete, .btn-finish,
+    .collapsible-bar, input[type="checkbox"], label[for],
+    select, .custom-dropdown-item {
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    button:hover, .btn:hover, .btn-secondary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 12px -2px rgba(0, 0, 0, 0.1);
+    }
+
+    button:active, .btn:active, .btn-secondary:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .tab:hover {
+      transform: translateY(-2px);
+    }
+
+    .tab.active {
+      animation: tabSelect 0.3s ease-out;
+    }
+
+    @keyframes tabSelect {
+      0% {
+        transform: scale(0.95);
+      }
+      50% {
+        transform: scale(1.02);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 153, 206, 0.1);
+      transition: all 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 12px 20px -4px rgba(0, 0, 0, 0.08);
+      transition: box-shadow 0.3s ease;
+    }
+
+    tr:hover {
+      background: #F8FAFC;
+      transition: background 0.15s ease;
+    }
+
+    .bar-fill {
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .collapsible-bar:hover {
+      background: #F4F7F9;
+    }
+
+    .action-links {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+
+    .action-link {
+      color: #00b0ec;
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 500;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .action-link:hover {
+      color: #4cc4f2;
+      text-decoration: underline;
+    }
+
     .kpis {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -598,6 +801,23 @@
       font-size: 13.5px;
     }
 
+    .bar-row.collapsible-bar {
+      cursor: pointer;
+      transition: var(--transition);
+      padding: 4px 8px;
+      margin: -4px -8px 8px -8px;
+      border-radius: 8px;
+    }
+
+    .bar-row.collapsible-bar:hover {
+      background: rgba(0, 153, 206, 0.05);
+    }
+
+    .collapse-indicator {
+      transition: transform 0.2s ease;
+      user-select: none;
+    }
+
     .bar-label {
       width: 180px;
       flex-shrink: 0;
@@ -631,6 +851,12 @@
       font-weight: 600;
       flex-shrink: 0;
     }
+
+    .member-collab-block .collab-details { display: none; }
+    .member-collab-block.open .collab-details { display: block; }
+    .member-collab-block .collapse-indicator { display: inline-block; font-size: 10px; color: var(--muted); margin-right: 4px; }
+    .member-collab-block.open .collapse-indicator { transform: rotate(90deg); }
+    .member-collab-block .bar-row.collapsible-bar { margin-bottom: 4px; }
 
     .member-collab-block {
       margin-bottom: 18px;
@@ -714,6 +940,51 @@
       background: linear-gradient(90deg, #7A8FA3 0%, #A8B8C6 100%);
     }
 
+    /* Daily breakdown styles for multi-day date ranges */
+    .daily-breakdown {
+      margin: 8px 0;
+      padding: 8px;
+      background: #F8FAFC;
+      border-radius: 6px;
+      border: 1px solid #E1E7EC;
+    }
+
+    .daily-date-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0 8px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #D6E8F2;
+      font-size: 13px;
+    }
+
+    .daily-date-header strong {
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .daily-total {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .daily-activity-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 8px;
+      margin: 2px 0;
+      background: white;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .daily-activity-row:hover {
+      background: #F4F7F9;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
@@ -768,6 +1039,12 @@
       border: 1px solid #D1FAE5;
     }
 
+    .badge.superadmin {
+      background: #EEF2FF;
+      color: #4338CA;
+      border: 1px solid #C7D2FE;
+    }
+
     .badge.planifie {
       background: #EFF6FF;
       color: #1D4ED8;
@@ -808,9 +1085,48 @@
 
     .tablewrap {
       overflow-x: auto;
+      overflow-y: auto;
+      max-height: 400px; /* Reduced from 500px for better fit */
       border: 1px solid var(--border);
       border-radius: 12px;
       background: #fff;
+      position: relative;
+    }
+    
+    /* Make collaboration bar containers scrollable */
+    #barCollab, #barTlCollab {
+      max-height: 400px; /* Reduced from 500px */
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+    }
+    
+    /* Improve scrollbar visibility */
+    .tablewrap::-webkit-scrollbar,
+    #barCollab::-webkit-scrollbar,
+    #barTlCollab::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    
+    .tablewrap::-webkit-scrollbar-track,
+    #barCollab::-webkit-scrollbar-track,
+    #barTlCollab::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 10px;
+    }
+    
+    .tablewrap::-webkit-scrollbar-thumb,
+    #barCollab::-webkit-scrollbar-thumb,
+    #barTlCollab::-webkit-scrollbar-thumb {
+      background: #888;
+      border-radius: 10px;
+    }
+    
+    .tablewrap::-webkit-scrollbar-thumb:hover,
+    #barCollab::-webkit-scrollbar-thumb:hover,
+    #barTlCollab::-webkit-scrollbar-thumb:hover {
+      background: #555;
     }
 
     @keyframes fadeIn {
@@ -874,6 +1190,9 @@
       font-size: 12px;
     }
   </style>
+  <link rel="stylesheet" href="week.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="greeting.css">
 </head>
 <body>
 <div class="wrap">
@@ -893,9 +1212,20 @@
         <span id="statusText">Connexion...</span>
         <span class="action-link" id="retryConnBtn" style="margin-left:8px;display:none;">Réessayer</span>
       </div>
-      <div class="who" id="whoBox">
-        <b>Visiteur</b><br>
-        <span>Non configuré</span>
+      <div class="who-row">
+        <button type="button" class="notif-bell hidden" id="notifBell" aria-label="Notifications" title="Nouveaux projets et clients">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="notif-count hidden" id="notifCount">0</span>
+        </button>
+        <div class="who" id="whoBox">
+          <b>Visiteur</b><br>
+          <span>Non configuré</span>
+        </div>
+      </div>
+      <div class="notif-panel hidden" id="notifPanel" role="dialog" aria-label="Notifications">
+        <div class="notif-panel-head"><b>Notifications</b><span id="notifPanelSub"></span></div>
+        <div class="notif-list" id="notifList"></div>
+        <button type="button" class="notif-all" id="notifOpenItTab">Ouvrir l'onglet IT</button>
       </div>
     </div>
   </header>
@@ -935,24 +1265,84 @@
 
   <!-- Main Application Dashboard -->
   <div id="appScreen" class="hidden">
+    <section class="gr hidden" id="greeting" aria-live="polite"></section>
+
     <div class="tabs">
-      <button class="tab active" data-tab="saisie">Saisie du jour</button>
-      <button class="tab" data-tab="recap">Récapitulatif</button>
+      <button class="tab active" data-tab="saisie" id="saisieTabBtn">Ma semaine</button>
+      <button class="tab" data-tab="recap" id="recapTabBtn">Récapitulatif</button>
       <button class="tab hidden" data-tab="admin" id="adminTabBtn">Admin</button>
+      <button class="tab hidden" data-tab="it" id="itTabBtn">IT</button>
     </div>
 
-    <!-- Saisie Tab -->
+    <!-- Saisie Tab : menu personnel + calendrier de la semaine + panneau de saisie (week.js / week.css) -->
     <div id="tab-saisie">
-      <div class="card">
-        <h2 id="formTitle">Nouvelle activité</h2>
-        
-        <div class="row2">
+      <aside class="pm" aria-label="Mes projets">
+        <div class="pm-head">
+          <h2>Mes projets</h2>
+          <button type="button" class="pm-edit" id="menuEditBtn">Modifier</button>
+        </div>
+        <div class="pm-list" id="menuList"></div>
+        <div class="pm-foot">
+          <button type="button" class="pm-absence" id="absenceBtn">
+            <svg class="wk-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11v9.5h-11zM2.5 7h11M5.5 2.5V5M10.5 2.5V5"/></svg>
+            Déclarer une absence
+          </button>
+        </div>
+      </aside>
+
+      <section class="wk" aria-label="Ma semaine">
+        <div class="wk-bar">
+          <button type="button" class="icon-btn" id="weekPrev" aria-label="Semaine précédente"><svg class="wk-ico" viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+          <button type="button" class="icon-btn" id="weekNext" aria-label="Semaine suivante"><svg class="wk-ico" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+          <h2 class="wk-title" id="weekTitle"></h2>
+          <button type="button" class="wk-today" id="weekToday">Aujourd'hui</button>
+          <span class="wk-total" id="weekTotal"></span>
+          <button type="button" class="wk-new" id="newEntryBtn"><svg class="wk-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>Nouvelle activité</button>
+        </div>
+        <div class="wk-error hidden" id="weekError" role="status"></div>
+        <div class="wk-grid" id="weekGrid"></div>
+      </section>
+
+      <aside class="ed hidden" id="entryDrawer" aria-labelledby="formTitle">
+        <div class="ed-head">
+          <h2 id="formTitle">Nouvelle activité</h2>
+          <button type="button" class="icon-btn" id="drawerCloseBtn" aria-label="Fermer"><svg class="wk-ico" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+        </div>
+        <div class="ed-body">
+          <label for="fTache">Tâche</label>
+          <div id="fTacheDropdown" class="custom-dropdown">
+            <input type="text" id="fTache" placeholder="Rechercher ou saisir une tâche" autocomplete="off">
+            <div id="fTacheList" class="custom-dropdown-menu"></div>
+          </div>
+
+          <div id="essaiLabWrap" class="hidden">
+            <label for="fEssai">Type d'essai laboratoire</label>
+            <div id="fEssaiDropdown" class="custom-dropdown">
+              <input type="text" id="fEssai" placeholder="Rechercher un essai" autocomplete="off">
+              <div id="fEssaiList" class="custom-dropdown-menu"></div>
+            </div>
+          </div>
+
+          <div id="activityDetailsWrap">
+            <label for="fProjet">Projet</label>
+            <div id="fProjetDropdown" class="custom-dropdown">
+              <input type="text" id="fProjet" placeholder="Ex. CDC Site RESENS" autocomplete="off">
+              <div id="fProjetList" class="custom-dropdown-menu"></div>
+            </div>
+
+            <label for="fClient">Client</label>
+            <div id="fClientDropdown" class="custom-dropdown">
+              <input type="text" id="fClient" placeholder="Nom du client" autocomplete="off">
+              <div id="fClientList" class="custom-dropdown-menu"></div>
+            </div>
+          </div>
+
           <div id="singleDateWrap">
             <label for="fDate">Date</label>
             <input type="date" id="fDate">
           </div>
           <div id="absenceDatesWrap" class="hidden">
-            <div class="row2" style="margin:0;">
+            <div class="row2">
               <div>
                 <label for="fAbsenceDu">Date début</label>
                 <input type="date" id="fAbsenceDu">
@@ -964,11 +1354,11 @@
             </div>
           </div>
           <div id="activityTimeWrap">
-            <label>Heures de l’activité</label>
+            <label>Heures de l'activité</label>
             <div class="time-add-control">
               <span class="time-start-group">
                 Début
-                <input type="time" id="fStartTime">
+                <input type="time" id="fStartTime" aria-label="Heure de début">
               </span>
               <button type="button" id="subtract30Btn">−30 min</button>
               <button type="button" id="add30Btn">+30 min</button>
@@ -977,10 +1367,16 @@
             </div>
             <input type="hidden" id="fHeures" value="0">
           </div>
-        </div>
 
-        <div class="row2" id="collaborationWrap">
-          <div>
+          <div id="collaborationWrap">
+            <label for="fStatut">Statut</label>
+            <select id="fStatut">
+              <option>En cours</option>
+              <option>Terminé</option>
+              <option>Bloqué</option>
+              <option>En attente</option>
+            </select>
+
             <label for="fCollaboratorToggle">Collaboration avec</label>
             <div id="fCollaboratorDropdown" class="collab-dropdown">
               <button type="button" id="fCollaboratorToggle" class="collab-dropdown-toggle">
@@ -988,57 +1384,27 @@
               </button>
               <div id="fCollaboratorList" class="collab-dropdown-menu" role="listbox" aria-multiselectable="true"></div>
             </div>
-            <div style="margin-top:6px;font-size:12px;color:var(--muted);">Ouvrez la liste et cochez plusieurs personnes.</div>
+            <label for="fCollaboratorPoste">Poste(s) des collaborateurs</label>
+            <input type="text" id="fCollaboratorPoste" readonly>
           </div>
-          <div>
-            <label for="fCollaboratorPoste">Poste(s) du/des collaborateur(s)</label>
-            <input type="text" id="fCollaboratorPoste" readonly placeholder="Sélectionnez un ou plusieurs collaborateurs">
+
+          <div id="activityDescWrap">
+            <label for="fDesc">Description (facultatif)</label>
+            <textarea id="fDesc"></textarea>
           </div>
         </div>
-
-        <label for="fTache">Tâche</label>
-        <input type="text" id="fTache" list="tachesList"
-               placeholder="Tapez pour rechercher ou ajoutez une nouvelle tâche">
-        <datalist id="tachesList"></datalist>
-
-        <div id="essaiLabWrap" class="hidden">
-          <label for="fEssai">Type d'essai laboratoire <span style="color:var(--red);">*</span></label>
-          <input type="text" id="fEssai" list="essaisList"
-                 placeholder="Tapez pour rechercher un essai">
-          <datalist id="essaisList"></datalist>
+        <div class="ed-foot">
+          <div class="msg" id="saveMsg" role="status"></div>
+          <div class="form-actions">
+            <button class="btn-primary" id="saveBtn" type="button">Enregistrer l'activité</button>
+            <button class="btn-secondary hidden" id="cancelEditBtn" type="button">Annuler</button>
+          </div>
+          <div class="ed-extra hidden" id="drawerExtra">
+            <button type="button" class="btn-finish" id="drawerFinishBtn">Valider terminé</button>
+            <button type="button" class="btn-delete" id="drawerDeleteBtn">Supprimer</button>
+          </div>
         </div>
-
-        <div id="activityDetailsWrap">
-          <label for="fProjet">Projet</label>
-          <input type="text" id="fProjet" list="projetsList" placeholder="Ex. CDC Site RESENS">
-          <datalist id="projetsList"></datalist>
-
-          <label for="fClient">Client <span style="color:var(--red);">*</span></label>
-          <input type="text" id="fClient" placeholder="Saisir le nom du client">
-
-          <label for="fStatut">Statut</label>
-          <select id="fStatut">
-            <option>En cours</option>
-            <option>Terminé</option>
-            <option>Bloqué</option>
-            <option>En attente</option>
-          </select>
-        </div>
-
-        <label for="fDesc">Description / remarques</label>
-        <textarea id="fDesc" placeholder="Détails de l'activité (facultatif)"></textarea>
-
-        <div class="form-actions">
-          <button class="btn-primary" id="saveBtn">Enregistrer l'activité</button>
-          <button class="btn-secondary hidden" id="cancelEditBtn" type="button">Annuler</button>
-        </div>
-        <div class="msg" id="saveMsg"></div>
-      </div>
-
-      <div class="card">
-        <h2>Mes activités du jour</h2>
-        <div id="todayList" class="tablewrap"></div>
-      </div>
+      </aside>
     </div>
 
     <!-- Recap Tab -->
@@ -1053,6 +1419,16 @@
           <div>
             <label>Au</label>
             <input type="date" id="filAu">
+          </div>
+          <div id="recapTeamFilterWrapper" style="display:none;">
+            <label>Équipe</label>
+            <select id="recapTeamSelector" style="padding:11px 14px;border:1px solid var(--border);border-radius:10px;font-size:14px;background:#fff;width:100%;">
+              <option value="all">Toutes les équipes</option>
+              <option value="industrial">Industriel, Process et Énergie</option>
+              <option value="laboratory">Laboratoire</option>
+              <option value="rd">R&D</option>
+              <option value="project">Projet / Design / Costing</option>
+            </select>
           </div>
         </div>
       </div>
@@ -1077,21 +1453,18 @@
         </div>
       </div>
 
-      <!-- Bar Charts -->
+      <!-- Bar Charts (personal) -->
       <div class="card">
         <h2>Heures par projet</h2>
-        <div id="barProjet"></div>
+        <div id="recapBarProjet"></div>
       </div>
 
       <div class="card">
-        <h2 id="barCollabTitle">Heures par collaborateur</h2>
-        <p id="barCollabHint" class="hidden" style="margin:0 0 12px;color:var(--muted);font-size:13px;">
-          Pour chaque membre : collaborations (avec qui / sur quoi) et tâches faites seul.
-        </p>
-        <div id="barCollab"></div>
+        <h2>Heures par client</h2>
+        <div id="recapBarClient"></div>
       </div>
 
-      <div class="card hidden" id="cardTlCollab">
+      <div class="card" id="cardTlCollab">
         <h2>Mes collaborations</h2>
         <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">Personnes avec lesquelles <strong>vous</strong> avez travaillé.</p>
         <div id="barTlCollab"></div>
@@ -1099,41 +1472,232 @@
 
       <!-- Raw Activities list -->
       <div class="card">
-        <h2>Détail des activités</h2>
-        <button class="btn-secondary" id="exportCsvBtn" type="button" style="margin-bottom:12px;">Exporter CSV</button>
+        <h2 id="recapActivitesTitle">Mes activités</h2>
+        <button class="btn-secondary" id="exportExcelBtn" type="button" style="margin-bottom:12px;">📊 Exporter Excel</button>
         <div id="recapTable" class="tablewrap"></div>
+      </div>
+    </div>
+
+
+    <!-- IT Tab (visible only for the IT Developer account) -->
+    <div id="tab-it" class="hidden">
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <!-- Accounts -->
+        <div class="card" id="cardAccounts">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:8px;">
+            <h2 style="margin:0;">👥 Gérer les comptes</h2>
+            <button class="btn-secondary" id="refreshAccountsBtn" type="button" style="margin:0;">🔄 Actualiser</button>
+          </div>
+          <p style="margin:0 0 14px;color:var(--muted);font-size:13px;">
+            Un compte désactivé ou supprimé ne peut plus se connecter, mais ses activités sont conservées. Pour rétablir un compte supprimé, ajoutez-le à nouveau avec le même nom.
+          </p>
+          <form id="accountAddForm" class="acc-add">
+            <input type="text" id="accountNewName" placeholder="Nom du nouveau compte" aria-label="Nom du nouveau compte" maxlength="200" autocomplete="off">
+            <select id="accountNewRole" aria-label="Poste du nouveau compte"></select>
+            <button class="btn-primary" type="submit">Ajouter</button>
+          </form>
+          <input type="text" id="accountSearch" placeholder="Rechercher un nom ou un poste" aria-label="Rechercher un nom ou un poste" autocomplete="off" style="margin-bottom:12px;">
+          <div class="msg" id="accountMsg"></div>
+          <div id="accountList" class="tablewrap" style="max-height:460px;overflow:auto;"></div>
+        </div>
+
+        <div class="card" id="cardNewNames">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:8px;">
+            <h2 style="margin:0;">🔔 Nouveaux projets et clients</h2>
+            <button class="btn-secondary" id="refreshNotifBtn" type="button" style="margin:0;">🔄 Actualiser</button>
+          </div>
+          <p style="margin:0 0 14px;color:var(--muted);font-size:13px;">
+            Chaque fois qu'un collaborateur utilise un projet ou un client pour la première fois.
+          </p>
+          <div id="itNotifList" class="tablewrap"></div>
+        </div>
+
+        <!-- Who wrote each project name -->
+        <div class="card" id="cardProjectAuthors">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:8px;">
+            <h2 style="margin:0;">✍️ Qui a écrit les noms de projets</h2>
+            <button class="btn-secondary" id="refreshProjectAuthorsBtn" type="button" style="margin:0;">🔄 Actualiser</button>
+          </div>
+          <p style="margin:0 0 14px;color:var(--muted);font-size:13px;">
+            « Première activité » : l'auteur n'a pas été enregistré à la création ; c'est la personne qui a la plus ancienne activité sur ce projet.
+          </p>
+          <input type="text" id="projectAuthorsSearch" placeholder="Rechercher un projet ou une personne" aria-label="Rechercher un projet ou une personne" autocomplete="off" style="margin-bottom:12px;">
+          <div id="projectAuthorsList" class="tablewrap" style="max-height:420px;overflow:auto;"></div>
+        </div>
+
+        <!-- Duplicate client/project spellings (IVECO / iveco ...) -->
+        <div class="card" id="cardNameDuplicates">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:8px;">
+            <h2 style="margin:0;">🔤 Clients et projets en double</h2>
+            <button class="btn-secondary" id="refreshNameDupBtn" type="button" style="margin:0;">🔄 Actualiser</button>
+          </div>
+          <p style="margin:0 0 14px;color:var(--muted);font-size:13px;">
+            Noms identiques écrits différemment (majuscules, accents, espaces). Choisissez l'orthographe à garder :
+            toutes les activités existantes seront mises à jour, et les nouvelles saisies l'utiliseront automatiquement.
+          </p>
+          <div id="nameDupList" class="tablewrap"></div>
+          <div class="msg" id="nameDupMsg"></div>
+        </div>
+
       </div>
     </div>
 
     <!-- Admin Tab (visible only for admins) -->
     <div id="tab-admin" class="hidden">
-      <div class="card">
-        <h2>Saisies manquantes aujourd'hui</h2>
-        <p style="margin:0 0 14px;color:var(--muted);font-size:13px;">
-          Membres <strong>actifs de votre équipe</strong> sans activité aujourd'hui.
-          Une alerte dédiée est envoyée à votre canal Teams à 14:00.
-        </p>
-        <button class="btn-secondary" id="refreshMissedBtn" type="button" style="margin-bottom:14px;">Actualiser</button>
-        <button class="btn-secondary" id="testTeamsBtn" type="button" style="margin-bottom:14px;margin-left:8px;">Envoyer une alerte</button>
-        <button class="btn-secondary" id="testMorningBtn" type="button" style="margin-bottom:14px;margin-left:8px;">Envoyer un rappel</button>
-        <button class="btn-secondary" id="backupNowBtn" type="button" style="margin-bottom:14px;margin-left:8px;">Sauvegarder la base</button>
-        <div id="missedList" class="tablewrap"></div>
-        <div class="msg" id="adminMsg"></div>
-      </div>
+      <div style="display:flex;flex-direction:column;gap:20px;">
 
-      <div class="card">
-        <h2 id="teamAdminTitle">Mon équipe</h2>
-        <p style="margin:0 0 14px;color:var(--muted);font-size:13px;">
-          Désactivez les membres partis pour qu'ils ne déclenchent plus d'alertes.
-        </p>
-        <div id="teamAdminList" class="tablewrap"></div>
+        <!-- Statistiques équipe : barre de filtres + 2 colonnes (admin.css) -->
+        <div class="card ad-card" id="cardAdminCharts">
+          <div class="ad-head">
+            <h2>📈 Statistiques équipe</h2>
+            <div class="ad-actions">
+              <button class="ad-btn" id="testTeamsBtn" type="button" title="Envoyer maintenant l'alerte Teams des saisies manquantes">🔔 Alerte</button>
+              <button class="ad-btn" id="testMorningBtn" type="button" title="Envoyer maintenant le rappel Teams du matin">☀️ Rappel</button>
+              <button class="ad-btn" id="exportAdminXlsxBtn" type="button" title="Exporter la période et l'équipe affichées vers Excel">📊 Exporter Excel</button>
+            </div>
+          </div>
+
+          <div class="ad-filters">
+            <div class="ad-seg" id="adminPeriodSeg" role="group" aria-label="Période">
+              <button type="button" data-period="week">Cette semaine</button>
+              <button type="button" data-period="lastweek">Semaine dernière</button>
+              <button type="button" data-period="month">Ce mois</button>
+            </div>
+            <label class="ad-field"><span>Du</span><input type="date" id="adminChartDu"></label>
+            <label class="ad-field"><span>Au</span><input type="date" id="adminChartAu"></label>
+            <label class="ad-field" id="adminChartTeamWrapper" style="display:none;"><span>Équipe</span>
+              <select id="adminChartTeamSelector">
+                <option value="all">Toutes les équipes</option>
+                <option value="industrial">Industriel, Process et Énergie</option>
+                <option value="laboratory">Laboratoire</option>
+                <option value="rd">R&amp;D</option>
+                <option value="project">Projet / Design / Costing</option>
+              </select>
+            </label>
+            <button class="ad-btn ad-icon" id="refreshAdminBtn" type="button" title="Actualiser">⟳</button>
+          </div>
+          <div class="msg" id="adminActionMsg"></div>
+          <p class="ad-summary" id="adminSummary"></p>
+
+          <div class="ad-grid">
+            <section class="ad-panel">
+              <div class="ad-panel-head">
+                <h3 id="barProjetTitle">Heures par projet</h3>
+                <div class="ad-seg ad-seg-sm" id="barProjetViewSeg" role="group" aria-label="Regrouper par">
+                  <button type="button" data-view="projet" class="on">Projet</button>
+                  <button type="button" data-view="client">Client</button>
+                </div>
+              </div>
+              <div id="barProjet"></div>
+            </section>
+            <section class="ad-panel">
+              <div class="ad-panel-head">
+                <h3 id="barCollabTitle">Heures par membre</h3>
+                <span class="ad-hint" id="barCollabHint">Cliquez sur un nom pour le détail</span>
+              </div>
+              <div id="barCollab"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Daily Hours Dashboard - Super Admin (all teams) / Team admin (own team) -->
+        <div class="card ad-card" id="cardDailyHours">
+          <div class="ad-head">
+            <h2>📊 Heures saisies par jour</h2>
+            <div class="ad-actions">
+              <label class="ad-field ad-inline"><span>Jour</span><input type="date" id="dailyHoursDate"></label>
+              <button class="ad-btn ad-icon" id="refreshDailyHoursBtn" type="button" title="Actualiser">⟳</button>
+            </div>
+          </div>
+          <p class="ad-summary" id="dailyHoursSummary"></p>
+          <div id="dailyHoursList"></div>
+          <div class="msg" id="dailyHoursMsg"></div>
+        </div>
+
+        <!-- Team Admin cards (visible for Responsable équipe) -->
+        <div class="card" id="cardMissedToday">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h2 style="margin:0;">⚠️ Collaborateurs sans saisie aujourd'hui</h2>
+            <button class="btn-secondary" id="refreshMissedBtn" type="button">🔄 Actualiser</button>
+          </div>
+          <div id="missedList" class="tablewrap"></div>
+        </div>
+
+        <div class="msg" id="adminMsg"></div>
+
       </div>
     </div>
   </div>
 
 </div>
 
+<!-- Individual Message Popup Modal -->
+<div id="individualMessageModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:2000;align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:16px;padding:28px;width:480px;max-width:95vw;box-shadow:0 20px 40px rgba(0,0,0,0.3);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+      <h3 style="margin:0;color:var(--navy);font-size:18px;">📤 Rappel individuel</h3>
+      <button id="closeIndividualModal" type="button" style="background:transparent;border:none;font-size:24px;color:var(--muted);cursor:pointer;padding:4px;">×</button>
+    </div>
+    
+    <div style="margin-bottom:16px;">
+      <div id="modalRecipientInfo" style="padding:10px 12px;background:#F0F7FB;border:1px solid var(--border);border-radius:8px;font-weight:600;color:var(--navy);"></div>
+    </div>
+    
+    <div style="margin-bottom:20px;">
+      <textarea id="modalMessageInput" rows="4" style="width:100%;padding:12px;border:1px solid var(--border);border-radius:10px;font-size:14px;font-family:inherit;resize:vertical;" placeholder="Saisissez votre message de rappel..."></textarea>
+    </div>
+    
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button id="cancelIndividualModal" type="button" class="btn-secondary" style="margin:0;padding:10px 20px;">Annuler</button>
+      <button id="sendIndividualModal" type="button" class="btn-primary" style="margin:0;padding:10px 20px;">📤 Envoyer</button>
+    </div>
+    
+    <div class="msg" id="modalMsg" style="margin-top:16px;"></div>
+  </div>
+</div>
+
+<!-- Composer mon menu (projets et tâches de l'utilisateur) -->
+<dialog class="menu-dialog" id="menuDialog" aria-labelledby="menuDialogTitle">
+  <div class="md-head">
+    <div>
+      <h2 id="menuDialogTitle">Composer mon menu</h2>
+      <p>Cochez vos projets, puis les tâches que vous faites sur chacun.</p>
+    </div>
+    <button type="button" class="icon-btn" id="menuClose" aria-label="Fermer"><svg class="wk-ico" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></svg></button>
+  </div>
+  <div class="md-cols">
+    <div class="md-col">
+      <input type="text" id="menuProjectSearch" placeholder="Rechercher ou ajouter un projet" aria-label="Rechercher un projet" autocomplete="off">
+      <button type="button" class="md-recent hidden" id="menuRecent"></button>
+      <div class="md-scroll" id="menuProjects"></div>
+    </div>
+    <div class="md-col">
+      <p class="md-blank" id="menuDetailBlank">Choisissez un projet à gauche pour sélectionner ses tâches.</p>
+      <div id="menuDetail" class="md-detail hidden">
+        <h3 class="md-title" id="menuDetailTitle"></h3>
+        <label class="fld" for="menuClient">Client par défaut</label>
+        <div class="custom-dropdown">
+          <input type="text" id="menuClient" placeholder="Rempli automatiquement à chaque saisie" autocomplete="off">
+          <div class="custom-dropdown-menu" id="menuClientList"></div>
+        </div>
+        <label class="fld" for="menuTaskSearch">Tâches</label>
+        <input type="text" id="menuTaskSearch" placeholder="Rechercher ou ajouter une tâche" autocomplete="off">
+        <div class="md-scroll" id="menuTasks"></div>
+      </div>
+    </div>
+  </div>
+  <div class="md-foot">
+    <span id="menuCount"></span>
+    <button type="button" class="btn-secondary" id="menuCancel">Annuler</button>
+    <button type="button" class="btn-primary" id="menuSave">Enregistrer mon menu</button>
+  </div>
+</dialog>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
 <!-- Reference the client renderer logic -->
 <script src="renderer.js"></script>
+<script src="week.js"></script>
+<script src="greeting.js"></script>
 </body>
 </html>

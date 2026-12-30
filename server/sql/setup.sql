@@ -110,3 +110,22 @@ IF IS_ROLEMEMBER(N'db_datawriter', N'$(AppLogin)') <> 1
 IF IS_ROLEMEMBER(N'db_backupoperator', N'$(AppLogin)') <> 1
   ALTER ROLE [db_backupoperator] ADD MEMBER [$(AppLogin)];
 GO
+
+-- Notifications table for in-app private messages from Super Admin
+IF OBJECT_ID(N'dbo.notifications', N'U') IS NULL
+BEGIN
+  CREATE TABLE dbo.notifications (
+    id INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_notifications PRIMARY KEY,
+    from_nom NVARCHAR(200) NOT NULL,
+    to_nom NVARCHAR(200) NOT NULL,
+    subject NVARCHAR(300) NULL,
+    message NVARCHAR(MAX) NOT NULL,
+    created_at NVARCHAR(30) NOT NULL,
+    is_read BIT NOT NULL CONSTRAINT DF_notifications_is_read DEFAULT (0)
+  );
+END;
+GO
+
+IF COL_LENGTH(N'dbo.notifications', N'subject') IS NULL
+  ALTER TABLE dbo.notifications ADD subject NVARCHAR(300) NULL;
+GO

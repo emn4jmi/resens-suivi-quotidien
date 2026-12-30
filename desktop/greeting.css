@@ -1,0 +1,300 @@
+/* Bannière d'accueil : salutation, rappel de 17h et célébration de la journée complète (greeting.js) */
+
+.gr {
+  --gr-accent: var(--cyan);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 18px 26px 18px 18px;
+  margin-bottom: 20px;
+  border-radius: 18px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(120deg, #ffffff 0%, #eef8fd 55%, #dff1fa 100%);
+  border: 1px solid rgba(0, 153, 206, 0.18);
+  box-shadow: var(--shadow-lg);
+  animation: gr-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  transition: background 0.6s ease, border-color 0.6s ease, color 0.6s ease;
+}
+.gr.hidden { display: none; }
+
+/* Décor : deux halos flous qui donnent de la profondeur */
+.gr::before,
+.gr::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.gr::before { width: 220px; height: 220px; right: -60px; top: -110px; background: var(--gr-accent); opacity: 0.18; }
+.gr::after  { width: 160px; height: 160px; left: 40%; bottom: -120px; background: #7fd3f0; opacity: 0.22; }
+
+.gr-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ───── Emoji ───── */
+.gr-emoji {
+  position: relative;
+  flex: 0 0 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: default;
+}
+.gr-emoji::before { /* halo derrière l'emoji */
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 70%);
+}
+.gr-emoji img,
+.gr-emoji .gr-fallback {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(27, 55, 89, 0.18));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.gr-emoji .gr-fallback { font-size: 68px; line-height: 84px; text-align: center; }
+.gr-shadow {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 54px;
+  height: 9px;
+  margin-left: -27px;
+  border-radius: 50%;
+  background: rgba(27, 55, 89, 0.18);
+  filter: blur(2px);
+}
+
+/* ───── Texte ───── */
+.gr-text { flex: 1; min-width: 0; }
+.gr-kicker {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gr-accent);
+  margin-bottom: 2px;
+}
+.gr-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--navy);
+  letter-spacing: -0.01em;
+}
+.gr-title .gr-name {
+  background: linear-gradient(90deg, var(--navy), var(--gr-accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.gr-sub {
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  color: var(--muted);
+}
+.gr-sub b { color: var(--text); }
+.gr-quote {
+  margin: 10px 0 0;
+  padding-left: 14px;
+  border-left: 3px solid #ffd166;
+  font-size: 14.5px;
+  font-style: italic;
+  line-height: 1.45;
+}
+.gr-quote cite {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  opacity: 0.75;
+}
+.gr-cta {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gr-accent);
+  color: #fff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 14px -6px var(--gr-accent);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.gr-cta:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.gr-cta svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+/* ───── Anneau de progression ───── */
+.gr-ring {
+  position: relative;
+  flex: 0 0 96px;
+  height: 96px;
+}
+.gr-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gr-ring circle { fill: none; stroke-width: 8; }
+.gr-ring .track { stroke: rgba(27, 55, 89, 0.09); }
+.gr-ring .bar {
+  stroke: var(--gr-accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s cubic-bezier(0.3, 0.9, 0.3, 1), stroke 0.6s ease;
+}
+.gr-ring-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1.1;
+}
+.gr-ring-label b { font-size: 19px; color: var(--navy); }
+.gr-ring-label span { font-size: 11px; color: var(--muted); }
+
+/* ═════════ Humeurs ═════════ */
+
+/* Journée en cours : sourire qui flotte doucement */
+.gr--day .gr-emoji img { animation: gr-bob 3.2s ease-in-out infinite; }
+.gr--day .gr-shadow    { animation: gr-shadow-bob 3.2s ease-in-out infinite; }
+
+/* 17h passées sans journée complète : rouge, emoji qui tremble */
+.gr--late {
+  --gr-accent: #e0483e;
+  background: linear-gradient(120deg, #fffaf8 0%, #ffece7 55%, #ffd9cf 100%);
+  border-color: rgba(224, 72, 62, 0.28);
+}
+.gr--late::after { background: #ff9a76; }
+.gr--late .gr-emoji::before {
+  background: radial-gradient(circle, rgba(255, 120, 90, 0.45) 0%, rgba(255, 120, 90, 0) 70%);
+  animation: gr-pulse 1.4s ease-in-out infinite;
+}
+.gr--late .gr-emoji img { animation: gr-shake 2.4s ease-in-out infinite; }
+.gr--late .gr-sub b { color: #c0362d; }
+
+/* Journée complète : fond nuit pour faire briller le feu d'artifice */
+.gr--done {
+  --gr-accent: #ffd166;
+  background: radial-gradient(120% 140% at 15% 0%, #2d5f93 0%, #1B3759 55%, #10233b 100%);
+  border-color: rgba(255, 209, 102, 0.35);
+  color: #eaf2fb;
+}
+.gr--done::before { background: #ff6fb5; opacity: 0.22; }
+.gr--done::after  { background: #ffd166; opacity: 0.18; }
+.gr--done .gr-title { color: #fff; }
+.gr--done .gr-title .gr-name { background: linear-gradient(90deg, #ffd166, #ff8fab, #8be9ff); -webkit-background-clip: text; background-clip: text; }
+.gr--done .gr-sub { color: #b9cbe0; }
+.gr--done .gr-sub b { color: #fff; }
+.gr--done .gr-quote { color: #f3f7fc; }
+.gr--done .gr-emoji { cursor: pointer; }
+.gr--done .gr-emoji::before { background: radial-gradient(circle, rgba(255, 209, 102, 0.45) 0%, rgba(255, 209, 102, 0) 70%); }
+.gr--done .gr-emoji img { animation: gr-jump 1.1s cubic-bezier(0.3, 0, 0.4, 1) infinite; transform-origin: 50% 100%; }
+.gr--done .gr-shadow    { animation: gr-shadow-jump 1.1s cubic-bezier(0.3, 0, 0.4, 1) infinite; background: rgba(0, 0, 0, 0.35); }
+.gr--done .gr-ring .track { stroke: rgba(255, 255, 255, 0.12); }
+.gr--done .gr-ring-label b { color: #fff; }
+.gr--done .gr-ring-label span { color: #b9cbe0; }
+
+/* Au-delà de l'objectif : même fête, ciel violet et or */
+.gr--extra {
+  --gr-accent: #ffc53d;
+  background: radial-gradient(120% 140% at 15% 0%, #6a3fb5 0%, #3b2370 50%, #1d1240 100%);
+  border-color: rgba(255, 197, 61, 0.45);
+}
+.gr--extra::before { background: #ffb238; opacity: 0.28; }
+.gr--extra::after  { background: #ff5fa2; opacity: 0.22; }
+.gr--extra .gr-title .gr-name { background: linear-gradient(90deg, #ffe07a, #ffb238, #ff7eb6); -webkit-background-clip: text; background-clip: text; }
+.gr--extra .gr-sub { color: #d6c8f0; }
+.gr--extra .gr-emoji::before { background: radial-gradient(circle, rgba(255, 197, 61, 0.6) 0%, rgba(255, 197, 61, 0) 70%); animation: gr-pulse 1.6s ease-in-out infinite; }
+.gr--extra .gr-ring .bar { stroke: #ffc53d; filter: drop-shadow(0 0 4px rgba(255, 197, 61, 0.7)); }
+
+/* Week-end / absence */
+.gr--rest {
+  --gr-accent: #7c6fd6;
+  background: linear-gradient(120deg, #ffffff 0%, #f3f1ff 55%, #e7e3ff 100%);
+  border-color: rgba(124, 111, 214, 0.22);
+}
+.gr--rest::after { background: #b7adff; }
+.gr--rest .gr-emoji img { animation: gr-bob 4.5s ease-in-out infinite; }
+.gr--rest .gr-ring { display: none; }
+
+/* ═════════ Animations ═════════ */
+@keyframes gr-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes gr-bob {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-6px) rotate(2deg); }
+}
+@keyframes gr-shadow-bob {
+  0%, 100% { transform: scaleX(1); opacity: 1; }
+  50%      { transform: scaleX(0.8); opacity: 0.6; }
+}
+@keyframes gr-shake {
+  0%, 55%, 100% { transform: translateX(0) rotate(0); }
+  60% { transform: translateX(-4px) rotate(-6deg); }
+  65% { transform: translateX(4px) rotate(6deg); }
+  70% { transform: translateX(-4px) rotate(-5deg); }
+  75% { transform: translateX(3px) rotate(4deg); }
+  80% { transform: translateX(-2px) rotate(-2deg); }
+  85% { transform: translateX(0) rotate(0); }
+}
+@keyframes gr-pulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.6; }
+  50%      { transform: scale(1.15); opacity: 1; }
+}
+/* Saut avec écrasement à l'atterrissage */
+@keyframes gr-jump {
+  0%   { transform: translateY(0) scale(1.12, 0.86); }
+  12%  { transform: translateY(0) scale(0.94, 1.08); }
+  45%  { transform: translateY(-26px) scale(1, 1) rotate(-6deg); }
+  55%  { transform: translateY(-28px) scale(1, 1) rotate(6deg); }
+  88%  { transform: translateY(0) scale(0.96, 1.04); }
+  100% { transform: translateY(0) scale(1.12, 0.86); }
+}
+@keyframes gr-shadow-jump {
+  0%, 100% { transform: scaleX(1.15); opacity: 1; }
+  50%      { transform: scaleX(0.55); opacity: 0.35; }
+}
+
+/* Feu d'artifice plein écran au moment où la journée est complétée */
+.gr-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .gr { flex-wrap: wrap; }
+  .gr-ring { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gr, .gr * { animation: none !important; }
+}

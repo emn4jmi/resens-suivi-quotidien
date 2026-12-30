@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', async () => {
+﻿document.addEventListener('DOMContentLoaded', async () => {
   const serverUrlInput = document.getElementById('serverUrl');
   const checkinTimeInput = document.getElementById('checkinTime');
   const rempromptTimeInput = document.getElementById('repromptTime');
@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       await window.api.setAutostart(autostart);
 
       msgDiv.className = 'msg ok';
-      msgDiv.textContent = 'Configuration enregistrée avec succès.';
+      msgDiv.textContent = 'Configuration enregistree avec succes.';
 
       setTimeout(() => {
         window.api.closeSettingsDialog();
@@ -56,3 +56,4 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 });
+

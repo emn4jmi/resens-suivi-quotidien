@@ -49,7 +49,9 @@ function getTasksForRole(poste) {
     'ingénieur energie': 'Energy Engineer',
     'ingenieur energie': 'Energy Engineer',
     'tl indus, process et énergie': 'TL Industrial, Process and Energy',
-    'tl indus, process et energie': 'TL Industrial, Process and Energy'
+    'tl indus, process et energie': 'TL Industrial, Process and Energy',
+    'technicien engineering': 'Technicien Engineering',
+    'technicien eng': 'Technicien Engineering'
   };
   const alias = aliases[String(poste).trim().toLowerCase()];
   if (alias && map[alias]) return map[alias].slice();

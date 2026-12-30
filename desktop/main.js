@@ -1,6 +1,33 @@
-const { app, BrowserWindow, Tray, Menu, Notification, ipcMain, dialog, nativeImage } = require('electron');
+const { app, BrowserWindow, Tray, Menu, Notification, ipcMain, dialog, nativeImage, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
+const http = require('http');
+const https = require('https');
+
+// Set by the Windows 7 build (electron-builder-win7.config.js → extraMetadata).
+const IS_WIN7_BUILD = (() => {
+  try { return !!require('./package.json').win7Build; } catch (_) { return false; }
+})();
+
+// Minimal JSON GET that works on Electron 22 (Node 16, no global fetch).
+function getJson(url) {
+  return new Promise((resolve, reject) => {
+    const client = url.startsWith('https:') ? https : http;
+    const req = client.get(url, (res) => {
+      let body = '';
+      res.setEncoding('utf8');
+      res.on('data', (chunk) => { body += chunk; });
+      res.on('end', () => {
+        if (res.statusCode < 200 || res.statusCode >= 300) {
+          return reject(new Error(`Server returned HTTP ${res.statusCode}`));
+        }
+        try { resolve(JSON.parse(body)); } catch (err) { reject(err); }
+      });
+    });
+    req.setTimeout(15000, () => req.destroy(new Error('Request timed out')));
+    req.on('error', reject);
+  });
+}
 
 let mainWindow = null;
 let settingsWindow = null;
@@ -50,7 +77,7 @@ function loadAppDefaults() {
   } catch (err) {
     console.error('Error reading config.defaults.json:', err);
   }
-  return { defaultServerUrl: 'http://localhost:3000' };
+  return { defaultServerUrl: 'http://192.168.1.60:3000' };
 }
 
 function defaultSettings() {
@@ -94,9 +121,10 @@ function writeSettings(settings) {
 }
 
 function createMainWindow() {
+  const { width, height } = screen.getPrimaryDisplay().workAreaSize;
   mainWindow = new BrowserWindow({
-    width: 960,
-    height: 760,
+    width: Math.min(1360, width),
+    height: Math.min(840, height),
     minWidth: 700,
     minHeight: 600,
     title: 'RESENS — Time Sheet',
@@ -263,9 +291,7 @@ async function checkDailyCheckin() {
 
   try {
     const url = `${settings.serverUrl.replace(/\/$/, '')}/api/check-today?nom=${encodeURIComponent(settings.user.nom)}&date=${todayStr}`;
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`Server returned HTTP ${response.status}`);
-    const data = await response.json();
+    const data = await getJson(url);
 
     setCheckinPending(!data.hasEntries);
 
@@ -307,6 +333,11 @@ function setupAutoUpdater() {
 
   try {
     const { autoUpdater } = require('electron-updater');
+    if (IS_WIN7_BUILD) {
+      // Only ever update from win7.yml so Windows 7 PCs never receive the Electron 31 build.
+      autoUpdater.channel = 'win7';
+      autoUpdater.allowDowngrade = false; // setting channel turns this on
+    }
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = true;
 
