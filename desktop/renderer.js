@@ -607,6 +607,9 @@ function resetAdminPanels() {
   const teamAdmin = document.getElementById('teamAdminList');
   if (missed) missed.innerHTML = '';
   if (teamAdmin) teamAdmin.innerHTML = '';
+  resetProjectBoard();
+  adminRequest++;
+  adminEntries = [];
   ['barProjet', 'barCollab', 'dailyHoursList', 'nameDupList'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.innerHTML = '';
@@ -713,6 +716,7 @@ function updateHeaderWhoBox() {
   document.getElementById('saisieTabBtn')?.classList.toggle('hidden', consultOnly);
   document.getElementById('recapTabBtn')?.classList.toggle('hidden', consultOnly);
   if (consultOnly) document.getElementById('adminTabBtn')?.click();
+  document.querySelector('#appScreen .tabs')?.classList.toggle('hidden', consultOnly && !user.is_it_dev); // un seul onglet : inutile de l'afficher
   startNotifications();
 
   document.getElementById('settingsLink').addEventListener('click', () => {
@@ -892,6 +896,7 @@ async function refreshTeamAdminList() {
 
 // ── Admin: "Statistiques équipe" (hours per project/client + per team member) ──
 let adminBarView = 'projet';        // 'projet' | 'client'
+let adminRequest = 0;
 let adminEntries = [];              // last loaded entries (period + team)
 const adminOpenMembers = new Set(); // members whose detail is expanded
 const ADMIN_TOP_BARS = 10;
@@ -905,6 +910,7 @@ function initAdminFilters() {
 
   const teamWrap = document.getElementById('adminChartTeamWrapper');
   if (teamWrap) teamWrap.style.display = user?.is_super_admin ? '' : 'none';
+  document.getElementById('adminTeamName').textContent = user?.is_super_admin ? '' : (user?.team?.name || '');
   // The daily-hours endpoint is Super Admin only; it replaces "sans saisie aujourd'hui"
   document.getElementById('cardDailyHours')?.classList.toggle('hidden', !user?.is_super_admin);
   document.getElementById('cardMissedToday')?.classList.toggle('hidden', !!user?.is_super_admin);
@@ -912,6 +918,7 @@ function initAdminFilters() {
 
 function adminPeriodRange(period) {
   const today = todayISO();
+  if (period === 'today') return { du: today, au: today };
   if (period === 'lastweek') {
     const d = new Date(`${weekBounds().monday}T12:00:00`);
     d.setDate(d.getDate() - 7);
@@ -951,7 +958,19 @@ function adminTeamFilter() {
 
 function adminFmtH(h) {
   const v = Math.round(h * 10) / 10;
-  return `${Number.isInteger(v) ? v : v.toFixed(1)} h`;
+  return `${Number.isInteger(v) ? v : v.toFixed(1).replace('.', ',')} h`;
+}
+
+// « Presse 1200T » et « presse 1200t » : un seul projet dans les statistiques et l'export
+function mergeSpellings(entries) {
+  const first = { projet: new Map(), client: new Map() };
+  const same = (field, value) => {
+    const text = String(value ?? '').trim();
+    const key = text.toLowerCase();
+    if (!first[field].has(key)) first[field].set(key, text);
+    return first[field].get(key);
+  };
+  return entries.map(e => ({ ...e, projet: same('projet', e.projet), client: same('client', e.client) }));
 }
 
 async function refreshAdminCharts() {
@@ -974,18 +993,20 @@ async function refreshAdminCharts() {
 
   projBox.classList.add('ad-loading');
   memberBox.classList.add('ad-loading');
+  const request = ++adminRequest;
   if (!adminEntries.length) projBox.innerHTML = memberBox.innerHTML = `<div class="empty">Chargement…</div>`;
   try {
     const response = await fetch(url);
     if (!response.ok) throw new Error('fetch failed');
     const entries = await response.json();
+    if (request !== adminRequest || !user) return; // une demande plus récente est en cours
     // Work done in the period, by people other than the caller
-    adminEntries = entries.filter(e => e.nom && e.nom !== user.nom
-      && (!du || e.date >= du) && (!au || e.date <= au));
+    adminEntries = mergeSpellings(entries.filter(e => e.nom && e.nom !== user.nom
+      && (!du || e.date >= du) && (!au || e.date <= au)));
     const work = adminEntries.filter(e => !isAbsenceTask(e.tache));
     const total = realHours(work);
     const people = new Set(work.map(e => e.nom)).size;
-    const projects = new Set(work.map(e => String(e.projet || '').trim()).filter(Boolean)).size;
+    const projects = new Set(work.map(e => String(e.projet || '').trim().toLowerCase()).filter(Boolean)).size;
     if (summary) {
       summary.innerHTML = work.length
         ? `<b>${adminFmtH(total)}</b> saisies par <b>${people}</b> personne${people > 1 ? 's' : ''} sur <b>${projects}</b> projet${projects > 1 ? 's' : ''}, du ${formatDate(du)} au ${formatDate(au)}.`
@@ -993,9 +1014,12 @@ async function refreshAdminCharts() {
     }
     renderAdminBreakdown();
     renderAdminMembers();
+    refreshProjectBoard(entries);
   } catch (err) {
     console.error('refreshAdminCharts failed', err);
+    if (request !== adminRequest) return;
     adminEntries = [];
+    projectBoardFailed();
     if (summary) summary.textContent = '';
     projBox.innerHTML = memberBox.innerHTML =
       `<div class="empty" style="color:var(--red);">Erreur lors du chargement des statistiques.</div>`;

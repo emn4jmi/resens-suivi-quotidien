@@ -1,6 +1,6 @@
 {
   "name": "resens-suivi-quotidien-desktop",
-  "version": "1.6.2",
+  "version": "1.7.0",
   "description": "RESENS Time Sheet desktop application",
   "main": "main.js",
   "author": "RESENS",
@@ -30,6 +30,7 @@
       "renderer.js",
       "week.js",
       "week.css",
+      "projects.js",
       "greeting.js",
       "greeting.css",
       "admin.css",

@@ -1544,41 +1544,57 @@
 
     <!-- Admin Tab (visible only for admins) -->
     <div id="tab-admin" class="hidden">
-      <div style="display:flex;flex-direction:column;gap:20px;">
+      <div style="display:flex;flex-direction:column;gap:14px;">
 
-        <!-- Statistiques équipe : barre de filtres + 2 colonnes (admin.css) -->
-        <div class="card ad-card" id="cardAdminCharts">
-          <div class="ad-head">
-            <h2>📈 Statistiques équipe</h2>
-            <div class="ad-actions">
-              <button class="ad-btn" id="testTeamsBtn" type="button" title="Envoyer maintenant l'alerte Teams des saisies manquantes">🔔 Alerte</button>
-              <button class="ad-btn" id="testMorningBtn" type="button" title="Envoyer maintenant le rappel Teams du matin">☀️ Rappel</button>
-              <button class="ad-btn" id="exportAdminXlsxBtn" type="button" title="Exporter la période et l'équipe affichées vers Excel">📊 Exporter Excel</button>
-            </div>
+        <!-- Vues, période et équipe (projects.js) -->
+        <div class="av-bar">
+          <div class="av-views" id="adminViews" role="group" aria-label="Vue">
+            <button type="button" data-admin-view="projects" class="on" aria-pressed="true">Projets</button>
+            <button type="button" data-admin-view="hours" aria-pressed="false">Heures</button>
+            <button type="button" data-admin-view="day" aria-pressed="false">Saisies du jour</button>
           </div>
-
-          <div class="ad-filters">
-            <div class="ad-seg" id="adminPeriodSeg" role="group" aria-label="Période">
-              <button type="button" data-period="week">Cette semaine</button>
-              <button type="button" data-period="lastweek">Semaine dernière</button>
-              <button type="button" data-period="month">Ce mois</button>
-            </div>
-            <label class="ad-field"><span>Du</span><input type="date" id="adminChartDu"></label>
-            <label class="ad-field"><span>Au</span><input type="date" id="adminChartAu"></label>
-            <label class="ad-field" id="adminChartTeamWrapper" style="display:none;"><span>Équipe</span>
-              <select id="adminChartTeamSelector">
+          <div class="av-tools">
+            <span class="av-team" id="adminTeamName"></span>
+            <span id="adminChartTeamWrapper" style="display:none;">
+              <select id="adminChartTeamSelector" aria-label="Équipe">
                 <option value="all">Toutes les équipes</option>
                 <option value="industrial">Industriel, Process et Énergie</option>
                 <option value="laboratory">Laboratoire</option>
                 <option value="rd">R&amp;D</option>
                 <option value="project">Projet / Design / Costing</option>
               </select>
-            </label>
-            <button class="ad-btn ad-icon" id="refreshAdminBtn" type="button" title="Actualiser">⟳</button>
+            </span>
+            <div class="av-period" id="adminPeriod">
+              <div class="ad-seg" id="adminPeriodSeg" role="group" aria-label="Période">
+                <button type="button" data-period="today">Aujourd’hui</button>
+                <button type="button" data-period="week">Semaine</button>
+                <button type="button" data-period="lastweek">Semaine dernière</button>
+                <button type="button" data-period="month">Mois</button>
+              </div>
+              <input type="date" id="adminChartDu" aria-label="Du">
+              <input type="date" id="adminChartAu" aria-label="Au">
+            </div>
+            <button class="ad-btn ad-icon" id="refreshAdminBtn" type="button" title="Actualiser" aria-label="Actualiser">⟳</button>
           </div>
-          <div class="msg" id="adminActionMsg"></div>
-          <p class="ad-summary" id="adminSummary"></p>
+        </div>
 
+        <!-- Projets : liste à gauche, détail à droite -->
+        <div data-view-panel="projects">
+          <div class="pv">
+            <nav class="pv-nav" aria-label="Projets">
+              <input type="search" id="boardSearch" placeholder="Projet, client, personne ou tâche" aria-label="Rechercher un projet, un client, une personne ou une tâche">
+              <ul id="boardList"></ul>
+            </nav>
+            <section class="pv-detail" id="boardDetail" aria-live="polite"></section>
+          </div>
+        </div>
+
+        <!-- Heures : par projet ou client, et par membre -->
+        <div class="card ad-card hidden" data-view-panel="hours">
+          <div class="av-line">
+            <p class="ad-summary" id="adminSummary"></p>
+            <button class="ad-btn" id="exportAdminXlsxBtn" type="button" title="Exporter la période et l'équipe affichées vers Excel">Exporter Excel</button>
+          </div>
           <div class="ad-grid">
             <section class="ad-panel">
               <div class="ad-panel-head">
@@ -1600,27 +1616,33 @@
           </div>
         </div>
 
-        <!-- Daily Hours Dashboard - Super Admin (all teams) / Team admin (own team) -->
-        <div class="card ad-card" id="cardDailyHours">
-          <div class="ad-head">
-            <h2>📊 Heures saisies par jour</h2>
+        <!-- Saisies du jour : Super Admin (toutes les équipes) ou responsable (son équipe) -->
+        <div class="card ad-card hidden" data-view-panel="day">
+          <div class="av-notify">
+            <span>Prévenir les équipes sur Teams, sans attendre l’envoi automatique</span>
             <div class="ad-actions">
-              <label class="ad-field ad-inline"><span>Jour</span><input type="date" id="dailyHoursDate"></label>
-              <button class="ad-btn ad-icon" id="refreshDailyHoursBtn" type="button" title="Actualiser">⟳</button>
+            <button class="ad-btn" id="testTeamsBtn" type="button" title="Envoyer maintenant l'alerte Teams des saisies manquantes">Envoyer l’alerte Teams</button>
+            <button class="ad-btn" id="testMorningBtn" type="button" title="Envoyer maintenant le rappel Teams du matin">Envoyer le rappel du matin</button>
             </div>
           </div>
-          <p class="ad-summary" id="dailyHoursSummary"></p>
-          <div id="dailyHoursList"></div>
-          <div class="msg" id="dailyHoursMsg"></div>
-        </div>
-
-        <!-- Team Admin cards (visible for Responsable équipe) -->
-        <div class="card" id="cardMissedToday">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-            <h2 style="margin:0;">⚠️ Collaborateurs sans saisie aujourd'hui</h2>
-            <button class="btn-secondary" id="refreshMissedBtn" type="button">🔄 Actualiser</button>
+          <div class="msg" id="adminActionMsg"></div>
+          <div id="cardDailyHours">
+            <div class="ad-head">
+              <h2>Heures saisies par jour</h2>
+              <div class="ad-actions">
+                <label class="ad-field ad-inline"><span>Jour</span><input type="date" id="dailyHoursDate"></label>
+              </div>
+            </div>
+            <p class="ad-summary" id="dailyHoursSummary"></p>
+            <div id="dailyHoursList"></div>
+            <div class="msg" id="dailyHoursMsg"></div>
           </div>
-          <div id="missedList" class="tablewrap"></div>
+          <div id="cardMissedToday">
+            <div class="ad-head">
+              <h2>Collaborateurs sans saisie aujourd'hui</h2>
+            </div>
+            <div id="missedList" class="tablewrap"></div>
+          </div>
         </div>
 
         <div class="msg" id="adminMsg"></div>
@@ -1698,6 +1720,7 @@
 <!-- Reference the client renderer logic -->
 <script src="renderer.js"></script>
 <script src="week.js"></script>
+<script src="projects.js"></script>
 <script src="greeting.js"></script>
 </body>
 </html>
